@@ -663,6 +663,36 @@ const findings = [
           <a href="https://github.com/tracel-ai/burn/pull/5639" target="_blank" rel="noopener noreferrer" class="btn btn-accent">PR #5639 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
+
+      <div class="border border-line bg-panel p-6 mt-4">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+          <h3 class="text-lg font-bold text-fg">tracel-ai/burn</h3>
+          <span class="text-sm text-mut" style="font-family: var(--font-mono);">
+            <span class="lang-en">Rust deep learning framework · 15k★</span>
+            <span class="lang-kr">Rust 딥러닝 프레임워크 · 15k★</span>
+          </span>
+        </div>
+
+        <p class="text-sub leading-relaxed mb-3 lang-en">
+          Merged <strong>PR #5867</strong>: restored <code>gpu-allocator</code>'s transitive
+          <code>windows</code> crate to <code>0.62.2</code> so it matches <code>wgpu-hal</code>'s DX12
+          backend — a <code>Cargo.lock</code>-only fix for a dependency-resolution regression that had
+          broken the Windows MSVC build (10 errors → clean), a recurrence of
+          <a href="https://github.com/tracel-ai/burn/pull/5735" target="_blank" rel="noopener noreferrer">#5735</a>.
+        </p>
+        <p class="text-sub leading-relaxed mb-3 lang-kr">
+          <strong>PR #5867</strong> 머지. <code>gpu-allocator</code>의 전이 <code>windows</code> 크레이트를
+          <code>wgpu-hal</code>의 DX12 백엔드와 맞는 <code>0.62.2</code>로 되돌렸습니다. 의존성 재해석으로
+          Windows MSVC 빌드가 깨지던 문제(에러 10개 → 클린)를 <code>Cargo.lock</code>만 고쳐 해결했고,
+          <a href="https://github.com/tracel-ai/burn/pull/5735" target="_blank" rel="noopener noreferrer">#5735</a>의
+          재발이었습니다.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="chip">windows 0.62.2 · Cargo.lock · Rust · merged by maintainer</span>
+          <a href="https://github.com/tracel-ai/burn/pull/5867" target="_blank" rel="noopener noreferrer" class="btn btn-accent">PR #5867 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
     </section>
 
     <!-- ─── ABOUT ────────────────────────────────────────────── -->

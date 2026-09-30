@@ -134,6 +134,57 @@ const findings = [
   { label: 'Cross-model', labelKr: '모델 교차 검증', value: '4 models · all INT4→INT3' },
   { label: 'Jevons paradox', labelKr: '제본스 역설', value: 'load grows iff E_d > 1' },
 ];
+
+const otherContribs = [
+  {
+    repo: 'burn',
+    pr: '#5867',
+    url: 'https://github.com/tracel-ai/burn/pull/5867',
+    chip: 'windows 0.62.2 · Cargo.lock',
+    en: "Restored gpu-allocator's transitive windows crate to 0.62.2 to match wgpu-hal's DX12 backend — a Cargo.lock-only fix for a Windows MSVC build break, a recurrence of #5735.",
+    kr: 'gpu-allocator의 전이 windows 크레이트를 wgpu-hal의 DX12 백엔드와 맞는 0.62.2로 되돌려 Windows MSVC 빌드 붕괴를 고쳤습니다. Cargo.lock만 바꾼 수정입니다(#5735 재발).',
+  },
+  {
+    repo: 'burn',
+    pr: '#5555',
+    url: 'https://github.com/tracel-ai/burn/pull/5555',
+    chip: 'TensorCheck',
+    en: 'Added matmul batch-broadcast validation to TensorCheck, the pre-dispatch check layer, so every backend reports a consistent Tensor Operation Error.',
+    kr: '디스패치 이전 검증 레이어인 TensorCheck에 matmul 배치 브로드캐스트 검증을 추가해, 모든 백엔드가 일관된 Tensor Operation Error를 내도록 했습니다.',
+  },
+  {
+    repo: 'burn',
+    pr: '#5564',
+    url: 'https://github.com/tracel-ai/burn/pull/5564',
+    chip: 'binary_ops_ew',
+    en: 'Applied binary_ops_ew TensorCheck to remainder, powi, powf, hypot, and atan2 — with regression tests for each.',
+    kr: 'remainder, powi, powf, hypot, atan2 다섯 연산에 binary_ops_ew 검증을 적용하고 연산별 회귀 테스트를 추가했습니다.',
+  },
+  {
+    repo: 'burn',
+    pr: '#5580',
+    url: 'https://github.com/tracel-ai/burn/pull/5580',
+    chip: 'TensorCheck rank',
+    en: 'TensorCheck::matmul now rejects rank < 2 with a clear error instead of backend-specific panics (overflow, 0-dim scalar, invalid kernel input).',
+    kr: 'rank < 2인 matmul을 백엔드별 panic(overflow, 0차원 스칼라, 유효하지 않은 커널 입력) 대신 명확한 에러로 거부합니다.',
+  },
+  {
+    repo: 'burn',
+    pr: '#5639',
+    url: 'https://github.com/tracel-ai/burn/pull/5639',
+    chip: 'no-std · vec!',
+    en: 'Fixed a no-std build break in burn-std — a test module used vec![...] without importing the macro. Added use alloc::vec; 168 unit tests pass.',
+    kr: 'burn-std의 no-std 빌드 붕괴를 고쳤습니다. 테스트 모듈이 vec! 매크로를 임포트하지 않고 vec![...]를 썼습니다. use alloc::vec;를 추가했고 168개 유닛 테스트가 통과합니다.',
+  },
+  {
+    repo: 'arrow-rs',
+    pr: '#11005',
+    url: 'https://github.com/apache/arrow-rs/pull/11005',
+    chip: 'Vec vs BufferBuilder',
+    en: 'Replaced BufferBuilder with Vec when re-encoding IPC run-ends — the last callsite on main, merged with two maintainer approvals.',
+    kr: 'IPC run-ends 재인코딩에서 BufferBuilder를 Vec으로 교체했습니다. main에 남은 마지막 callsite였고, 메인테이너 2명 승인으로 머지됐습니다.',
+  },
+];
 ---
 
 <Layout
@@ -459,6 +510,41 @@ const findings = [
           구현했고, autodiff backward까지 채웠습니다. 지원하지 않는 조합은 이제 런타임에서 panic이 나는 대신
           컴파일 타임에 걸립니다. 텐서 1839개, autodiff 572개 테스트로 확인했습니다.
         </p>
+
+        <div class="mt-5 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-3">
+          <span class="text-sm text-mut" style="font-family: var(--font-mono);">
+            <span class="lang-en">// +6 more merged PRs in burn &amp; arrow-rs</span>
+            <span class="lang-kr">// burn·arrow-rs에 머지된 PR 6개 더</span>
+          </span>
+          <button
+            id="oss-toggle"
+            type="button"
+            class="btn btn-ghost"
+            aria-expanded="false"
+            aria-controls="oss-others"
+          >
+            <span class="lang-en">Show other contributions</span>
+            <span class="lang-kr">다른 기여 보기</span>
+          </button>
+        </div>
+
+        <div id="oss-others" class="mt-4 space-y-3" hidden>
+          {
+            otherContribs.map((c) => (
+              <div class="border border-line bg-canvas/40 p-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-2">
+                  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span class="text-sm font-semibold text-fg" style="font-family: var(--font-mono);">{c.repo} {c.pr}</span>
+                    <span class="chip">{c.chip}</span>
+                  </div>
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" class="text-sm text-mut hover:text-accent transition-colors" style="font-family: var(--font-mono);">PR ↗</a>
+                </div>
+                <p class="text-sm text-sub leading-relaxed lang-en">{c.en}</p>
+                <p class="text-sm text-sub leading-relaxed lang-kr">{c.kr}</p>
+              </div>
+            ))
+          }
+        </div>
       </div>
     </section>
 
@@ -531,6 +617,20 @@ const findings = [
         });
       }, { threshold: 0.1 });
       els.forEach(function (el) { io.observe(el); });
+    })();
+
+    // toggle "other open-source contributions"
+    (function () {
+      var t = document.getElementById('oss-toggle');
+      var panel = document.getElementById('oss-others');
+      if (!t || !panel) return;
+      t.addEventListener('click', function () {
+        var open = panel.hidden;
+        panel.hidden = !open;
+        t.setAttribute('aria-expanded', String(open));
+        t.classList.toggle('btn-accent', open);
+        t.classList.toggle('btn-ghost', !open);
+      });
     })();
   </script>
 </Layout>

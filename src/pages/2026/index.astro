@@ -770,6 +770,27 @@ const prs = [
       </div>
     </div>
   </section>
+
+  <!-- ═══ 저작권 ═════════════════════════════════════════════════════════ -->
+  <section class="r-license" aria-labelledby="t-license">
+    <div class="r-license-inner">
+      <h2 class="r-license-h" id="t-license">Copyright</h2>
+      <p class="r-license-p">
+        <span class="r-license-mark" aria-hidden="true">©</span>
+        <span class="r-license-year">2026</span>
+        <strong class="r-license-owner">Seowoo Jang</strong>
+        <span class="r-license-res">All rights reserved.</span>
+      </p>
+      <p class="r-license-p r-license-ko">
+        이 글의 저작권은 <strong>Seowoo Jang(장서우)</strong>에게 있습니다.
+        <strong>허락 없이 이 글을 복제·배포·전재·수정하거나 상업적으로 이용할 수 없습니다.</strong>
+        원문 링크로 공유하는 것은 언제나 환영합니다.
+      </p>
+      <p class="r-license-p r-license-ko">
+        인용하거나 옮겨 싣고 싶다면 <a href="mailto:ax1s@x1zz.com">ax1s@x1zz.com</a>으로 먼저 알려 주세요.
+      </p>
+    </div>
+  </section>
 </Retro2026>
 
 <style>
@@ -829,7 +850,7 @@ const prs = [
 
   /* ── Contact — 마지막에 작게 ──────────────────────────────────────── */
   .r-contact {
-    padding: clamp(52px, 9vh, 104px) var(--gut) clamp(64px, 11vh, 128px);
+    padding: clamp(52px, 9vh, 104px) var(--gut) clamp(40px, 7vh, 72px);
     border-top: 1px solid var(--line);
   }
   .r-contact-inner { max-width: 620px; margin: 0 auto; }
@@ -862,6 +883,45 @@ const prs = [
   }
   .r-ci { flex: none; color: var(--muted); transition: color 0.2s var(--ease); }
   .r-contact-links a:hover .r-ci { color: var(--accent); }
+
+  /* ── 저작권 — 연락처 뒤, 작고 단단하게 ─────────────────────────────── */
+  .r-license {
+    padding: 0 var(--gut) clamp(56px, 9vh, 104px);
+  }
+  .r-license-inner {
+    max-width: 620px;
+    margin: 0 auto;
+    padding-top: clamp(24px, 4vh, 40px);
+    border-top: 1px solid var(--line);
+  }
+  .r-license-h {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .r-license-p {
+    font-family: var(--f-text);
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .r-license-p:last-child { margin-bottom: 0; }
+  .r-license-p strong { color: color-mix(in srgb, var(--fg) 86%, transparent); font-weight: 600; }
+  .r-license-p a {
+    color: var(--fg);
+    border-bottom: 1px solid color-mix(in srgb, var(--fg) 26%, transparent);
+    padding-bottom: 1px;
+  }
+  .r-license-p a:hover { color: var(--accent); border-color: var(--accent); }
+  .r-license-mark { margin-right: 4px; }
+  .r-license-year { margin-right: 6px; }
+  .r-license-res { color: color-mix(in srgb, var(--muted) 88%, transparent); }
+  .r-license-ko { margin-top: 14px; }
+  .r-license-p:first-of-type { color: color-mix(in srgb, var(--fg) 76%, transparent); }
 
   @media (max-width: 860px) { .r-figs { grid-template-columns: 1fr; } }
 </style>

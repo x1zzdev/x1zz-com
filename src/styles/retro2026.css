@@ -182,6 +182,20 @@
   transition: background-color 1.4s var(--ease-theme);
 }
 
+/* 세로 화면용 진행률 — 왼쪽 레일이 없는 폭에서는 아래 가장자리에 가로 한 줄로.
+   같은 값을 세로(height) 대신 가로(width)로 그린다. */
+.r-prog-h {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: 2px; z-index: 41;
+  background: transparent; pointer-events: none;
+  display: none;
+}
+.r-prog-h-fill {
+  width: 0%; height: 100%;
+  background: var(--accent);
+  transition: background-color 1.4s var(--ease-theme);
+}
+
 /* mobile contents — 장 이름을 띄우지 않는다. 아이콘 하나만, 읽는 화면 구석에 낮게. */
 .r-toc-btn {
   position: fixed; z-index: 50;
@@ -456,7 +470,9 @@
 @media (max-width: 1080px) {
   .r-rail { display: none; }
   .r-toc-btn { display: inline-flex; }
+  /* 왼쪽 세로 진행률 대신 아래 가로 진행률을 쓴다. */
   .r-prog { display: none; }
+  .r-prog-h { display: block; }
 }
 @media (max-width: 760px) {
   :root { --gut: 22px; }

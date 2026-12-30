@@ -34,6 +34,21 @@ func distance(a: Point, b: Point) -> Result[Float, DomainError]
     ok(sqrt(dx * dx + dy * dy)?)
 }`;
 
+const xdaptiveCode = `air 0.1;
+
+workspace "sales-analysis" {
+    goal "Analyse sales.csv and show the data"
+
+    capability csv.reader as reader { source = "sales.csv"; }
+    capability data.viewer as viewer
+
+    connect reader.rows -> viewer.input
+
+    interface {
+        panel "data" { viewer }
+    }
+}`;
+
 const products = [
   {
     name: 'Xazz',
@@ -62,6 +77,21 @@ const products = [
     accent: 'accent2' as const,
   },
 ];
+
+const xdaptive = {
+  name: 'Xdaptive',
+  url: 'https://github.com/x1zzdev/Xdaptive',
+  tagEn: 'Adaptive Computing OS',
+  tagKr: '적응형 컴퓨팅 OS',
+  en: "An operating system that generates, compiles, executes and evolves software around the user's task, not a fixed program. It interprets intent, composes the software the task needs as one Workspace, and adapts it in place — transactionally, so a failed change rolls back and never leaves the Workspace broken.",
+  kr: '고정된 프로그램이 아니라 사용자의 작업을 중심으로 소프트웨어를 생성·컴파일·실행·진화시키는 운영체제입니다. 의도를 해석해 작업에 필요한 소프트웨어를 하나의 Workspace로 구성하고, 작업이 바뀌면 그 자리에서 적응시킵니다. 변경은 트랜잭션이라 실패하면 롤백되고 Workspace는 이전 버전에 머뭅니다.',
+  pipeline: ['Intent', 'AIR', 'Compiler', 'Bytecode VM', 'Workspace'],
+  code: xdaptiveCode,
+  file: 'workspace.air',
+  stack: 'Rust · Apache-2.0',
+  noteEn: 'Flagship · Stage 0 PoC implemented',
+  noteKr: '플래그십 · Stage 0 PoC 구현 완료',
+};
 
 const bridges = [
   {
@@ -201,6 +231,7 @@ const otherContribs = [
         x1zz<span class="text-accent">.</span>
       </a>
       <nav class="flex flex-wrap items-center justify-end gap-3 md:gap-4 text-sm">
+        <a href="#flagship" class="hidden sm:inline text-mut hover:text-fg transition-colors">flagship</a>
         <a href="#products" class="hidden sm:inline text-mut hover:text-fg transition-colors">products</a>
         <a href="#bridges" class="hidden sm:inline text-mut hover:text-fg transition-colors">bridges</a>
         <a href="#research" class="hidden sm:inline text-mut hover:text-fg transition-colors">research</a>
@@ -247,13 +278,15 @@ const otherContribs = [
       <p class="text-lg text-sub leading-relaxed max-w-2xl mb-8">
         <span class="lang-en">
           x1zz builds compilers, type systems, and data infrastructure in Rust.
-          The main line is the Xazz toolchain; Xz extends the same principles to
+          The flagship is Xdaptive, an adaptive computing OS; the Xazz toolchain
+          is the main line of applied work, Xz extends the same principles to
           general-purpose code, and the bridges carry them into Next.js and Rails.
         </span>
         <span class="lang-kr">
           x1zz는 Rust로 컴파일러, 타입 시스템, 데이터 인프라를 만듭니다.
-          메인은 Xazz 툴체인이고, Xz가 같은 원칙을 범용 코드로 확장하며,
-          브리지가 이 언어들을 Next.js와 Rails로 이어줍니다.
+          플래그십은 적응형 컴퓨팅 OS인 Xdaptive이고, 응용 작업의 메인은 Xazz
+          툴체인입니다. Xz가 같은 원칙을 범용 코드로 확장하고, 브리지가 이
+          언어들을 Next.js와 Rails로 이어줍니다.
         </span>
       </p>
 
@@ -282,6 +315,72 @@ const otherContribs = [
         />
       </section>
     </div>
+
+    <!-- ─── FLAGSHIP ─────────────────────────────────────────── -->
+    <section id="flagship" class="max-w-6xl mx-auto px-5 md:px-8 pb-16 md:pb-24 scroll-mt-6">
+      <div class="reveal flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3 mb-8">
+        <span class="seclabel">
+          <span class="lang-en">Flagship</span>
+          <span class="lang-kr">플래그십</span>
+        </span>
+        <span class="text-sm text-dim" style="font-family: var(--font-mono);">
+          <span class="lang-en">// the task is the centre, not the program</span>
+          <span class="lang-kr">// 중심은 프로그램이 아니라 작업</span>
+        </span>
+      </div>
+
+      <div class="reveal card-hover border border-line2 bg-panel">
+        <div class="grid lg:grid-cols-[1fr_1fr]">
+          <div class="min-w-0 p-6 md:p-8">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+              <span class="ch-label">CH0</span>
+              <h2 class="text-2xl font-bold text-fg">{xdaptive.name}</h2>
+              <span class="text-sm font-semibold" style="font-family: var(--font-mono); color: var(--color-accent);">
+                <span class="lang-en">{xdaptive.tagEn}</span>
+                <span class="lang-kr">{xdaptive.tagKr}</span>
+              </span>
+            </div>
+
+            <p class="text-sub leading-relaxed mb-6 lang-en">{xdaptive.en}</p>
+            <p class="text-sub leading-relaxed mb-6 lang-kr">{xdaptive.kr}</p>
+
+            <div class="pipeline mb-6">
+              {xdaptive.pipeline.map((s, j) => (
+                <>
+                  <span class={`pipeline-step ${j === xdaptive.pipeline.length - 1 ? 'final' : ''}`}>{s}</span>
+                  {j < xdaptive.pipeline.length - 1 && <span class="pipeline-arrow">→</span>}
+                </>
+              ))}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="chip">{xdaptive.stack}</span>
+              <a href={xdaptive.url} target="_blank" rel="noopener noreferrer" class="btn btn-accent">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="min-w-0 border-t lg:border-t-0 lg:border-l border-line bg-canvas/60 flex items-center">
+            <div class="terminal border-0 w-full">
+              <div class="terminal-titlebar">
+                <span class="term-dot" style="background:#E06C6C"></span>
+                <span class="term-dot" style="background:#E8B35B"></span>
+                <span class="term-dot" style="background:#00FFA3"></span>
+                <span class="ml-2 text-sm text-sub" style="font-family: var(--font-mono);">{xdaptive.file}</span>
+              </div>
+              <pre class="px-5 py-4 text-[0.8rem] leading-[1.75] overflow-x-auto h-full" style="font-family: var(--font-mono);">{xdaptive.code}</pre>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-line px-6 md:px-8 py-3">
+          <span class="text-sm text-dim" style="font-family: var(--font-mono);">
+            <span class="lang-en">{xdaptive.noteEn}</span>
+            <span class="lang-kr">{xdaptive.noteKr}</span>
+          </span>
+        </div>
+      </div>
+    </section>
 
     <!-- ─── PRODUCTS ─────────────────────────────────────────── -->
     <section id="products" class="max-w-6xl mx-auto px-5 md:px-8 pb-16 md:pb-24 scroll-mt-6">

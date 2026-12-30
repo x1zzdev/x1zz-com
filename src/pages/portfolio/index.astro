@@ -111,6 +111,7 @@ const irOpt = `// xazz-compiler/src/opt.rs
 
           <div class="tree-dir" data-dir="projects" data-label="projects/">▾ projects/</div>
           <div id="dir-projects">
+            <div class="tree-item" data-file="proj-xdaptive" style="padding-left:2rem"><span class="text-accent">■</span> Xdaptive.md</div>
             <div class="tree-item" data-file="proj-xazz" style="padding-left:2rem"><span class="text-accent">■</span> Xazz.md</div>
             <div class="tree-item" data-file="proj-xz" style="padding-left:2rem"><span class="text-accent2">■</span> Xz.md</div>
             <div class="tree-item" data-file="proj-nextxz" style="padding-left:2rem"><span class="text-accent">■</span> next.xz.md</div>
@@ -118,6 +119,10 @@ const irOpt = `// xazz-compiler/src/opt.rs
             <div class="tree-item" data-file="proj-x1zzlang" style="padding-left:2rem"><span class="text-accent2">■</span> x1zzLang.md</div>
             <div class="tree-item" data-file="proj-py2xzz" style="padding-left:2rem"><span class="text-accent2">■</span> py2xzz.md</div>
             <div class="tree-item" data-file="proj-llm" style="padding-left:2rem"><span class="text-warn">■</span> llm-pcag-research.md</div>
+            <div class="tree-item" data-file="proj-mbx" style="padding-left:2rem"><span class="text-accent2">■</span> mbx.md</div>
+            <div class="tree-item" data-file="proj-lean-audit" style="padding-left:2rem"><span class="text-accent2">■</span> lean-audit.md</div>
+            <div class="tree-item" data-file="proj-entropy-forge" style="padding-left:2rem"><span class="text-accent2">■</span> entropy-forge.md</div>
+            <div class="tree-item" data-file="proj-thermobank" style="padding-left:2rem"><span class="text-accent2">■</span> thermobank.md</div>
           </div>
 
           <div class="tree-dir" data-dir="logs" data-label="logs/">▾ engineering-logs/</div>
@@ -142,6 +147,7 @@ const irOpt = `// xazz-compiler/src/opt.rs
           <div class="lg:hidden flex items-center px-2 shrink-0">
             <select id="file-select" class="bg-panel border border-line text-fg text-sm px-2 py-1 outline-none" style="font-family: var(--font-mono);">
               <option value="readme">README.md</option>
+              <option value="proj-xdaptive">projects/Xdaptive.md</option>
               <option value="proj-xazz">projects/Xazz.md</option>
               <option value="proj-xz">projects/Xz.md</option>
               <option value="proj-nextxz">projects/next.xz.md</option>
@@ -149,6 +155,10 @@ const irOpt = `// xazz-compiler/src/opt.rs
               <option value="proj-x1zzlang">projects/x1zzLang.md</option>
               <option value="proj-py2xzz">projects/py2xzz.md</option>
               <option value="proj-llm">projects/llm-pcag-research.md</option>
+              <option value="proj-mbx">projects/mbx.md</option>
+              <option value="proj-lean-audit">projects/lean-audit.md</option>
+              <option value="proj-entropy-forge">projects/entropy-forge.md</option>
+              <option value="proj-thermobank">projects/thermobank.md</option>
               <option value="log-security">logs/security-guardrail.md</option>
               <option value="log-ir">logs/typed-ir.md</option>
               <option value="log-deps">logs/dependency-isolation.md</option>
@@ -201,6 +211,68 @@ const irOpt = `// xazz-compiler/src/opt.rs
             <div class="flex flex-wrap gap-3 mt-2">
               <a href="https://github.com/x1zzdev/Xazz" target="_blank" rel="noopener noreferrer" class="btn">github ↗</a>
               <a href="mailto:ax1s@x1zz.com" class="btn">ax1s@x1zz.com</a>
+            </div>
+          </div>
+
+          <!-- ═══ projects/Xdaptive.md ═══ -->
+          <div id="pane-proj-xdaptive" class="tab-pane markdown-body hidden max-w-3xl mx-auto px-6 md:px-10 py-10">
+            <h1>projects/Xdaptive.md</h1>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="chip on">Adaptive Computing OS</span><span class="chip">Rust 2024</span><span class="chip">Apache-2.0</span>
+              <span class="chip">Stage 0 PoC</span>
+            </div>
+
+            <h2><span class="lang-en">What it is</span><span class="lang-kr">무엇인가</span></h2>
+            <p class="lang-en">
+              An operating system that generates, compiles, executes and evolves software around the user's
+              <strong>task</strong> instead of a fixed program. The OS interprets intent, composes the software the
+              task needs as one integrated <strong>Workspace</strong>, and adapts it in place when the task changes.
+            </p>
+            <p class="lang-kr">
+              고정된 프로그램이 아니라 사용자의 <strong>작업</strong>을 중심으로 소프트웨어를 생성·컴파일·실행·진화시키는
+              운영체제입니다. 의도를 해석해 작업에 필요한 소프트웨어를 하나의 통합된 <strong>Workspace</strong>로 구성하고,
+              작업이 바뀌면 그 자리에서 적응시킵니다.
+            </p>
+
+            <h2><span class="lang-en">The shift</span><span class="lang-kr">패러다임 전환</span></h2>
+            <ul>
+              <li class="lang-en">Conventional OS: the program is the centre, and the user bends to fit it. Xdaptive: the <strong>task</strong> is the centre.</li>
+              <li class="lang-kr">기존 OS는 프로그램이 중심이고 사용자가 거기 맞춰 작업을 구부립니다. Xdaptive는 <strong>작업</strong>이 중심입니다.</li>
+              <li class="lang-en">Software is not a fixed product to install, but an execution environment the system composes, verifies and mutates.</li>
+              <li class="lang-kr">소프트웨어는 설치하는 고정된 완제품이 아니라, 시스템이 구성·검증·변화시키는 실행 환경입니다.</li>
+            </ul>
+
+            <h2><span class="lang-en">Four core technologies</span><span class="lang-kr">네 가지 핵심 기술</span></h2>
+            <ul>
+              <li class="lang-en"><strong>Adaptive IR (AIR)</strong> — a structured representation of composition and change. A model's output is translated into AIR and verified before anything executes.</li>
+              <li class="lang-kr"><strong>Adaptive IR(AIR)</strong> — 구성과 변경을 표현하는 구조화된 중간 표현. 모델의 출력은 AIR로 변환·검증된 뒤에만 실행됩니다.</li>
+              <li class="lang-en"><strong>Adaptive Compiler</strong> — lowers AIR to an executable structure; it, not the model, is accountable for what runs.</li>
+              <li class="lang-kr"><strong>Adaptive Compiler</strong> — AIR을 실행 가능한 구조로 하강시킵니다. 무엇이 실행되는지에 대한 책임은 모델이 아니라 컴파일러에 있습니다.</li>
+              <li class="lang-en"><strong>Adaptive Execution Architecture</strong> and the <strong>Persistent Workspace Engine</strong> — swap a Capability at runtime while preserving task state, and own the Workspace's lifecycle, versioning and recovery.</li>
+              <li class="lang-kr"><strong>Adaptive Execution Architecture</strong>와 <strong>Persistent Workspace Engine</strong> — 작업 상태를 보존하며 런타임에 Capability를 교체하고, Workspace의 생명주기·버전·복구를 소유합니다.</li>
+            </ul>
+
+            <h2><span class="lang-en">How a change happens</span><span class="lang-kr">변경은 어떻게 일어나는가</span></h2>
+            <p class="lang-en">A change is applied transactionally, so a failure never leaves the Workspace broken:</p>
+            <p class="lang-kr">변경은 트랜잭션으로 적용되므로, 실패해도 Workspace가 깨지지 않습니다:</p>
+            <pre><code>Snapshot → Plan → Validate → Stage → Test → Commit   (or → Rollback)</code></pre>
+
+            <h2><span class="lang-en">Status</span><span class="lang-kr">현재 상태</span></h2>
+            <p class="lang-en">
+              Stage 0 PoC implemented and covered by the workspace test suite: a Capability is swapped at runtime,
+              its state migrated or re-derived, and the change commits only if <strong>both</strong> verification
+              layers pass — numerical equivalence within tolerance <em>and</em> state integrity. AI holds no OS
+              authority: a model proposes, the OS validates and rolls back on failure.
+            </p>
+            <p class="lang-kr">
+              Stage 0 PoC가 구현되어 워크스페이스 테스트 스위트로 검증됩니다. Capability를 런타임에 교체하고 상태를
+              마이그레이션 또는 재도출하며, <strong>두 검증 계층</strong>(허용 오차 내 수치 동등성 <em>그리고</em> 상태
+              무결성)을 모두 통과할 때만 변경이 커밋됩니다. AI는 OS의 권한을 갖지 않습니다. 모델이 제안하고, OS가
+              검증하며, 실패하면 롤백합니다.
+            </p>
+
+            <div class="flex flex-wrap gap-3 mt-2">
+              <a href="https://github.com/x1zzdev/Xdaptive" target="_blank" rel="noopener noreferrer" class="btn">Xdaptive on GitHub ↗</a>
             </div>
           </div>
 
@@ -540,6 +612,148 @@ Xz core (.xz)  ── LLVM native / shared library</code></pre>
             </div>
           </div>
 
+          <!-- ═══ projects/mbx.md ═══ -->
+          <div id="pane-proj-mbx" class="tab-pane markdown-body hidden max-w-3xl mx-auto px-6 md:px-10 py-10">
+            <h1>projects/mbx.md</h1>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="chip on">Benchmark analysis CLI</span><span class="chip">Rust · Polars</span><span class="chip">read-only</span>
+            </div>
+
+            <h2><span class="lang-en">What it is</span><span class="lang-kr">무엇인가</span></h2>
+            <p class="lang-en">
+              A read-only analysis CLI for the public MathBench dataset (<code>cells.json</code>). It reads the
+              published JSON and answers questions the leaderboard does not: how outcomes split into
+              <em>capability</em> vs. <em>infrastructure</em>, which items nobody solved, and how much score each
+              dollar bought.
+            </p>
+            <p class="lang-kr">
+              MathBench 공개 데이터셋(<code>cells.json</code>)을 분석하는 읽기 전용 CLI입니다. 공개된 JSON을 읽어
+              리더보드가 답하지 않는 질문에 답합니다. 결과가 <em>능력</em>과 <em>인프라</em>로 어떻게 나뉘는지, 어떤
+              모델도 못 푼 문항은 무엇인지, 그리고 점수 한 점이 몇 달러를 썼는지.
+            </p>
+
+            <h2><span class="lang-en">Why it exists</span><span class="lang-kr">만든 이유</span></h2>
+            <ul>
+              <li class="lang-en"><code>measure_excluded</code> / <code>context_exhausted</code> cells are not model failures but measurement/harness outcomes; folded into "not correct" they understate capability.</li>
+              <li class="lang-kr"><code>measure_excluded</code> / <code>context_exhausted</code> 셀은 모델 실패가 아니라 측정·하네스 결과입니다. "오답"으로 뭉뚱그리면 능력을 과소평가합니다.</li>
+              <li class="lang-en">Published per-cell cost varies by orders of magnitude, so <strong>score per dollar</strong> is a real signal a ranking table hides.</li>
+              <li class="lang-kr">공개된 셀별 비용은 자릿수 단위로 다르므로, <strong>달러당 점수</strong>는 리더보드가 감추는 실제 신호입니다.</li>
+              <li class="lang-en">Reports are deterministic, and the dataset is snapshot-bound: every report embeds the source path, byte size and SHA-256.</li>
+              <li class="lang-kr">리포트는 결정적이고 데이터셋은 스냅샷에 묶여 있습니다. 모든 리포트에 소스 경로·바이트 크기·SHA-256이 담깁니다.</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-3 mt-2">
+              <a href="https://github.com/ax1s-x1zz/mbx" target="_blank" rel="noopener noreferrer" class="btn">mbx on GitHub ↗</a>
+            </div>
+          </div>
+
+          <!-- ═══ projects/lean-audit.md ═══ -->
+          <div id="pane-proj-lean-audit" class="tab-pane markdown-body hidden max-w-3xl mx-auto px-6 md:px-10 py-10">
+            <h1>projects/lean-audit.md</h1>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="chip on">Verification auditor</span><span class="chip">Rust</span><span class="chip">Lean 4</span>
+              <span class="chip">CI action</span>
+            </div>
+
+            <h2><span class="lang-en">What it is</span><span class="lang-kr">무엇인가</span></h2>
+            <p class="lang-en">
+              A read-only auditor for Lean 4 research repositories. It re-computes the verification facts a
+              repository <strong>publishes about itself</strong> — toolchain pins, manifest hashes, the axiom
+              dependencies of its head theorems, and direct <code>sorry</code> usage — and reports whether those
+              facts still hold in the checkout you have.
+            </p>
+            <p class="lang-kr">
+              Lean 4 연구 저장소를 위한 읽기 전용 감사기입니다. 저장소가 <strong>스스로 공표한</strong> 검증 사실 —
+              툴체인 핀, 매니페스트 해시, 헤드 정리의 공리 의존성, 직접적인 <code>sorry</code> 사용 — 을 재계산하고,
+              지금 체크아웃에서 그 사실이 여전히 성립하는지 보고합니다.
+            </p>
+
+            <h2><span class="lang-en">Why it exists</span><span class="lang-kr">만든 이유</span></h2>
+            <ul>
+              <li class="lang-en">The same audit is implemented three different ways across repositories, and re-checking needs a clean build — <strong>33 GB and 39 minutes</strong> for one, or a <strong>5-hour</strong> replay. So, in practice, nobody re-checks.</li>
+              <li class="lang-kr">같은 감사가 저장소마다 세 가지 방식으로 구현돼 있고, 재검증에는 클린 빌드가 필요합니다. 한 저장소는 <strong>33 GB·39분</strong>, 어떤 건 <strong>5시간</strong> 리플레이입니다. 그래서 사실상 아무도 재검증하지 않습니다.</li>
+              <li class="lang-en">It runs <strong>from the outside</strong>, across many repositories, in minutes, and records the result in a diffable format.</li>
+              <li class="lang-kr"><strong>외부에서</strong> 여러 저장소를 한 번에, 몇 분 만에 훑고, 결과를 diff 가능한 형식으로 남깁니다.</li>
+              <li class="lang-en">It calls Lean's own <code>collectAxioms</code> and <code>env.constants</code> traversal — it never string-searches for <code>sorry</code>, so comment and string-literal false positives cannot occur.</li>
+              <li class="lang-kr">Lean 자체의 <code>collectAxioms</code>와 <code>env.constants</code> 순회를 호출합니다. <code>sorry</code>를 문자열로 검색하지 않으므로 주석·문자열 리터럴 오탐이 생기지 않습니다.</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-3 mt-2">
+              <a href="https://github.com/ax1s-x1zz/lean-audit" target="_blank" rel="noopener noreferrer" class="btn">lean-audit on GitHub ↗</a>
+            </div>
+          </div>
+
+          <!-- ═══ projects/entropy-forge.md ═══ -->
+          <div id="pane-proj-entropy-forge" class="tab-pane markdown-body hidden max-w-3xl mx-auto px-6 md:px-10 py-10">
+            <h1>projects/entropy-forge.md</h1>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="chip on">Applied research</span><span class="chip">Rust</span><span class="chip">no external crates</span>
+            </div>
+
+            <h2><span class="lang-en">What it is</span><span class="lang-kr">무엇인가</span></h2>
+            <p class="lang-en">
+              The maximum-entropy principle, solved with Lagrange multipliers — from the Gaussian to the Boltzmann
+              distribution to the softmax used by large language models. One question: <em>given only a few known
+              facts about a system, what probability distribution should we assume?</em> The answer is always an
+              exponential family whose parameters are Lagrange multipliers.
+            </p>
+            <p class="lang-kr">
+              라그랑주 승수로 푸는 최대 엔트로피 원리입니다. 가우시안에서 볼츠만 분포를 거쳐 대규모 언어 모델의
+              소프트맥스까지 이어집니다. 질문은 하나입니다. <em>어떤 시스템에 대해 몇 가지 사실만 알 때, 어떤 확률
+              분포를 가정해야 하는가?</em> 답은 항상 라그랑주 승수를 모수로 갖는 지수족입니다.
+            </p>
+
+            <h2><span class="lang-en">Key findings</span><span class="lang-kr">핵심 결과</span></h2>
+            <ul>
+              <li class="lang-en">One principle, many distributions: normalisation gives the uniform, adding the mean gives the exponential family, adding the variance gives the Gaussian.</li>
+              <li class="lang-kr">하나의 원리, 여러 분포: 정규화만 두면 균등분포, 평균을 더하면 지수족, 분산을 더하면 가우시안입니다.</li>
+              <li class="lang-en">The multiplier is a physical parameter: <code>β = 1/(k_B T)</code> for the Boltzmann distribution, and exactly <code>1/T</code> for the LLM softmax — the <strong>temperature is the inverse Lagrange multiplier</strong>.</li>
+              <li class="lang-kr">승수는 물리량입니다. 볼츠만 분포에서는 <code>β = 1/(k_B T)</code>, LLM 소프트맥스에서는 정확히 <code>1/T</code>입니다. <strong>온도가 곧 역 라그랑주 승수</strong>입니다.</li>
+              <li class="lang-en">On real text, adding constraints in a ladder makes the KL divergence to the empirical distribution fall from <strong>2.09 bits to 0</strong>, and perplexity from <strong>729 to 171.6</strong>.</li>
+              <li class="lang-kr">실제 텍스트에서 제약을 사다리처럼 더하면 경험분포까지의 KL 발산이 <strong>2.09비트에서 0</strong>으로, 퍼플렉시티가 <strong>729에서 171.6</strong>으로 떨어집니다.</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-3 mt-2">
+              <a href="https://github.com/ax1s-x1zz/entropy-forge" target="_blank" rel="noopener noreferrer" class="btn">entropy-forge on GitHub ↗</a>
+            </div>
+          </div>
+
+          <!-- ═══ projects/thermobank.md ═══ -->
+          <div id="pane-proj-thermobank" class="tab-pane markdown-body hidden max-w-3xl mx-auto px-6 md:px-10 py-10">
+            <h1>projects/thermobank.md</h1>
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span class="chip on">Applied research</span><span class="chip">Python</span><span class="chip">thermochemistry</span>
+            </div>
+
+            <h2><span class="lang-en">What it is</span><span class="lang-kr">무엇인가</span></h2>
+            <p class="lang-en">
+              Thermochemical heat-storage screening for low-grade waste heat. Given a waste-heat stream at some
+              temperature, which reversible chemical reactions can it drive, and how much energy can they store?
+              It screens candidate dehydration / decomposition reactions with the <code>dG = dH − T dS</code>
+              thermodynamics of the curriculum and reports the threshold temperature <code>T* = dH / dS</code>.
+            </p>
+            <p class="lang-kr">
+              저온 폐열을 위한 열화학 에너지 저장 반응 스크리닝입니다. 어떤 온도의 폐열이 주어졌을 때 그 열로 어떤 가역
+              화학 반응을 구동할 수 있고 얼마나 많은 에너지를 저장할 수 있는지 계산합니다. 교육과정의
+              <code>dG = dH − T dS</code> 열역학으로 탈수·분해 반응 후보를 스크리닝하고, 문턱 온도
+              <code>T* = dH / dS</code>를 보고합니다.
+            </p>
+
+            <h2><span class="lang-en">Key findings</span><span class="lang-kr">핵심 결과</span></h2>
+            <ul>
+              <li class="lang-en">The 1-bar threshold is misleading: gypsum and Glauber's salt dehydrate above ~88 °C at 1 bar, but in ordinary 50% RH air the effective threshold drops to <strong>~19 °C</strong>.</li>
+              <li class="lang-kr">1 bar 문턱은 오해를 부릅니다. 석고와 글라우버염은 1 bar에서 ~88 °C 이상에서 탈수하지만, 평범한 50% 상대습도 공기에서는 실효 문턱이 <strong>~19 °C</strong>로 떨어집니다.</li>
+              <li class="lang-en">So the real bottleneck is <strong>kinetics, not thermodynamics</strong>: whether the reaction happens fast enough is set by the activation energy.</li>
+              <li class="lang-kr">따라서 진짜 병목은 <strong>열역학이 아니라 반응 속도</strong>입니다. 충분히 빠르게 일어나는지는 활성화 에너지가 결정합니다.</li>
+              <li class="lang-en">Uncertainty is large for hydrates — gypsum <code>T* = 87 °C</code> with a 5–95% interval of <strong>[45, 134] °C</strong>. Screening tables need error bars.</li>
+              <li class="lang-kr">수화물은 불확실성이 큽니다. 석고 <code>T* = 87 °C</code>의 5–95% 구간은 <strong>[45, 134] °C</strong>입니다. 스크리닝 표에는 오차 막대가 필요합니다.</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-3 mt-2">
+              <a href="https://github.com/ax1s-x1zz/thermobank" target="_blank" rel="noopener noreferrer" class="btn">thermobank on GitHub ↗</a>
+            </div>
+          </div>
+
           <!-- ═══ logs/security-guardrail.md ═══ -->
           <div id="pane-log-security" class="tab-pane markdown-body hidden max-w-3xl mx-auto px-6 md:px-10 py-10">
             <h1>engineering-logs/security-guardrail.md</h1>
@@ -683,7 +897,7 @@ Xz core (.xz)  ── LLVM native / shared library</code></pre>
             <h2><span class="lang-en">Chart</span><span class="lang-kr">차트</span></h2>
             <div class="border border-line overflow-hidden mb-5">
               <div class="px-4 py-2 border-b border-line text-sm text-mut" style="font-family: var(--font-mono);">benches/render_benchmark_chart.py</div>
-              <img src="/xazz-benchmark-chart.png" alt="Xazz vs pandas latency scaling chart" class="w-full h-auto object-contain bg-canvas" loading="lazy" />
+              <img src="/xazz-benchmark-chart.png" width="1760" height="672" alt="Xazz vs pandas latency scaling chart" class="w-full h-auto object-contain bg-canvas" loading="lazy" />
             </div>
 
             <h2><span class="lang-en">x1zzLang vs pandas</span><span class="lang-kr">x1zzLang vs pandas</span></h2>
@@ -971,6 +1185,7 @@ Xz core (.xz)  ── LLVM native / shared library</code></pre>
     // tabs
     var FILE_LABELS = {
       readme: 'README.md',
+      'proj-xdaptive': 'Xdaptive.md',
       'proj-xazz': 'Xazz.md',
       'proj-xz': 'Xz.md',
       'proj-nextxz': 'next.xz.md',
@@ -978,6 +1193,10 @@ Xz core (.xz)  ── LLVM native / shared library</code></pre>
       'proj-x1zzlang': 'x1zzLang.md',
       'proj-py2xzz': 'py2xzz.md',
       'proj-llm': 'llm-pcag-research.md',
+      'proj-mbx': 'mbx.md',
+      'proj-lean-audit': 'lean-audit.md',
+      'proj-entropy-forge': 'entropy-forge.md',
+      'proj-thermobank': 'thermobank.md',
       'log-security': 'security-guardrail.md',
       'log-ir': 'typed-ir.md',
       'log-deps': 'dependency-isolation.md',
@@ -988,7 +1207,7 @@ Xz core (.xz)  ── LLVM native / shared library</code></pre>
     };
 
     (function () {
-      var openTabs = ['readme', 'proj-xazz', 'log-security'];
+      var openTabs = ['readme', 'proj-xdaptive', 'proj-xazz', 'log-security'];
       var activeId = 'readme';
       var bar = document.getElementById('tab-bar');
       var select = document.getElementById('file-select');

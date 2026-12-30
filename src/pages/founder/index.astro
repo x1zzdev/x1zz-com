@@ -35,6 +35,23 @@ model AirPredictor {
 v trained = dataset
     |> train(AirPredictor, target: "pm10", epochs: 10)`;
 
+const xdaptiveCode = `air 0.1;
+
+workspace "sales-analysis" {
+    goal "Analyse sales.csv and show the data"
+
+    capability csv.reader as reader { source = "sales.csv"; }
+    capability data.viewer as viewer
+
+    connect reader.rows -> viewer.input
+
+    interface {
+        panel "data" { viewer }
+    }
+}`;
+
+const xdaptivePipeline = ['Intent', 'AIR', 'Compiler', 'Bytecode VM', 'Workspace'];
+
 const projects = [
   {
     name: 'x1zzLang',
@@ -62,6 +79,42 @@ const projects = [
     en: 'A React-based editor that turns connected nodes into `.xzz` code in real time and runs it against the backend.',
     kr: '노드를 연결하면 실시간으로 `.xzz` 코드가 생성되어 백엔드에서 실행되는 React 기반 에디터입니다.',
     stack: 'React 18 · Vite · @xyflow/react',
+  },
+  {
+    name: 'mbx',
+    url: 'https://github.com/ax1s-x1zz/mbx',
+    cat: 'Benchmark analysis CLI',
+    catKr: '벤치마크 분석 CLI',
+    en: 'A read-only analysis CLI for the public MathBench dataset — it splits outcomes into capability vs. infrastructure, finds items no arm solved, and reports score per dollar.',
+    kr: 'MathBench 공개 데이터셋을 분석하는 읽기 전용 CLI입니다. 결과를 능력과 인프라로 나누고, 어떤 모델도 못 푼 문항을 찾고, 달러당 점수를 계산합니다.',
+    stack: 'Rust · Polars',
+  },
+  {
+    name: 'lean-audit',
+    url: 'https://github.com/ax1s-x1zz/lean-audit',
+    cat: 'Verification auditor',
+    catKr: '검증 감사기',
+    en: 'A read-only auditor that re-computes a Lean 4 repository\'s published facts — toolchain pins, manifest hashes, axiom dependencies, sorry usage — from the outside, across many repositories at once.',
+    kr: 'Lean 4 저장소가 스스로 공표한 사실(툴체인 핀·매니페스트 해시·공리 의존성·sorry 사용)을 외부에서 재계산하는 읽기 전용 감사기입니다. 여러 저장소를 한 번에 훑습니다.',
+    stack: 'Rust',
+  },
+  {
+    name: 'entropy-forge',
+    url: 'https://github.com/ax1s-x1zz/entropy-forge',
+    cat: 'Applied research',
+    catKr: '응용 연구',
+    en: 'The maximum-entropy principle solved with Lagrange multipliers, from the Gaussian to the Boltzmann distribution to the temperature knob of an LLM softmax — one Rust engine, no external crates.',
+    kr: '라그랑주 승수로 푸는 최대 엔트로피 원리입니다. 가우시안에서 볼츠만 분포를 거쳐 LLM 소프트맥스의 온도 노브까지, 외부 크레이트 없이 단일 Rust 엔진으로 계산합니다.',
+    stack: 'Rust',
+  },
+  {
+    name: 'thermobank',
+    url: 'https://github.com/ax1s-x1zz/thermobank',
+    cat: 'Applied research',
+    catKr: '응용 연구',
+    en: 'Thermochemical heat-storage screening for low-grade waste heat — which reversible reactions a waste-heat stream can drive, and where the real bottleneck (kinetics) sits.',
+    kr: '저온 폐열을 위한 열화학 에너지 저장 반응 스크리닝입니다. 어떤 가역 반응을 구동할 수 있는지, 그리고 진짜 병목(반응 속도)이 어디인지 계산합니다.',
+    stack: 'Python',
   },
 ];
 
@@ -164,12 +217,12 @@ const findings = [
       </p>
 
       <h1 class="text-3xl md:text-5xl font-bold leading-tight tracking-tight text-fg mb-5">
-        <span class="lang-en">I build compilers — a data/ML pipeline DSL first, and the bridges that carry them into web frameworks.</span>
-        <span class="lang-kr">컴파일러를 만듭니다. 데이터·ML 파이프라인 DSL이 메인이고, 그것을 웹 프레임워크로 이어주는 브리지도 만듭니다.</span>
+        <span class="lang-en">I build compilers and systems — an adaptive computing OS, a data/ML pipeline DSL, and the bridges that carry it into web frameworks.</span>
+        <span class="lang-kr">컴파일러와 시스템을 만듭니다. 적응형 컴퓨팅 OS, 데이터·ML 파이프라인 DSL, 그리고 그것을 웹 프레임워크로 이어주는 브리지입니다.</span>
       </h1>
       <p class="text-lg text-sub leading-relaxed max-w-2xl">
-        <span class="lang-en">Focused on compilers, type systems, and data infrastructure. The main line is the Xazz toolchain; Xz and its web-framework bridges extend the same ideas.</span>
-        <span class="lang-kr">컴파일러와 타입 시스템, 데이터 인프라 쪽에서 일하고 있습니다. 메인은 Xazz 툴체인이고, Xz와 웹 프레임워크 브리지가 같은 원칙을 확장합니다.</span>
+        <span class="lang-en">Focused on compilers, type systems, and data infrastructure. The flagship is Xdaptive; the Xazz toolchain is the main line of applied work, and Xz and its web-framework bridges extend the same ideas.</span>
+        <span class="lang-kr">컴파일러와 타입 시스템, 데이터 인프라 쪽에서 일하고 있습니다. 플래그십은 Xdaptive이고, 응용 작업의 메인은 Xazz 툴체인이며, Xz와 웹 프레임워크 브리지가 같은 원칙을 확장합니다.</span>
       </p>
 
       <div class="mt-7">
@@ -181,6 +234,76 @@ const findings = [
         >
           <GithubIcon size={18} /> github.com/ax1s-x1zz
         </a>
+      </div>
+    </section>
+
+    <!-- ─── FLAGSHIP · XDAPTIVE ──────────────────────────────── -->
+    <section class="pb-16 md:pb-20">
+      <div class="border-b border-line pb-3 mb-6">
+        <span class="seclabel">
+          <span class="lang-en">Flagship Project</span>
+          <span class="lang-kr">플래그십 프로젝트</span>
+        </span>
+      </div>
+
+      <div class="border border-line2 bg-panel">
+        <div class="p-6 md:p-8">
+
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+            <h2 class="text-2xl font-bold text-fg">Xdaptive</h2>
+            <span class="text-sm text-accent font-semibold" style="font-family: var(--font-mono);">
+              <span class="lang-en">Adaptive Computing OS</span>
+              <span class="lang-kr">적응형 컴퓨팅 OS</span>
+            </span>
+          </div>
+
+          <p class="text-lg text-sub leading-relaxed mb-4 lang-en">
+            An operating system that generates, compiles, executes and evolves software around the user's
+            <strong>task</strong>, not a fixed program. It interprets intent, composes the software the task
+            needs as one Workspace, and adapts it in place — transactionally, so a failed change rolls back.
+          </p>
+          <p class="text-lg text-sub leading-relaxed mb-4 lang-kr">
+            고정된 프로그램이 아니라 사용자의 <strong>작업</strong>을 중심으로 소프트웨어를 생성·컴파일·실행·진화시키는
+            운영체제입니다. 의도를 해석해 작업에 필요한 소프트웨어를 하나의 Workspace로 구성하고, 작업이 바뀌면 그
+            자리에서 적응시킵니다. 변경은 트랜잭션이라 실패하면 롤백됩니다.
+          </p>
+
+          <!-- pipeline -->
+          <div class="flex flex-wrap items-center gap-2 my-6 text-sm" style="font-family: var(--font-mono);">
+            {
+              xdaptivePipeline.map((s, i) => (
+                <span class="flex items-center gap-2">
+                  <span class={i === xdaptivePipeline.length - 1 ? 'border border-accent text-accent px-3 py-1.5 font-semibold' : 'border border-line text-sub px-3 py-1.5'}>
+                    {s}
+                  </span>
+                  {i < xdaptivePipeline.length - 1 && <span class="text-dim">→</span>}
+                </span>
+              ))
+            }
+          </div>
+          <p class="text-sm text-mut mb-6" style="font-family: var(--font-mono);">
+            <span class="lang-en">// declare the task in AIR; the compiler and runtime do the rest</span>
+            <span class="lang-kr">// 작업을 AIR로 선언하면 컴파일러와 런타임이 나머지를 맡는다</span>
+          </p>
+
+          <div class="terminal mb-6">
+            <div class="terminal-titlebar">
+              <span class="term-dot" style="background:#E06C6C"></span>
+              <span class="term-dot" style="background:#E8B35B"></span>
+              <span class="term-dot" style="background:#00FFA3"></span>
+              <span class="ml-2 text-sm text-sub" style="font-family: var(--font-mono);">workspace.air</span>
+            </div>
+            <pre class="px-5 py-4 text-[0.84rem] leading-[1.7] overflow-x-auto" style="font-family: var(--font-mono);">{xdaptiveCode}</pre>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap gap-2">
+              <span class="chip">Rust · Apache-2.0</span>
+              <span class="chip">Stage 0 PoC · run-and-swap with state preservation</span>
+            </div>
+            <a href="https://github.com/x1zzdev/Xdaptive" target="_blank" rel="noopener noreferrer" class="btn btn-accent">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -460,7 +583,7 @@ const findings = [
             <span class="lang-en">PCAG power wall — INT4 → INT3</span>
             <span class="lang-kr">PCAG 파워 월 · INT4 → INT3</span>
           </div>
-          <img src="/pcag-power-wall.png" alt="PCAG power wall chart at INT4 to INT3" class="w-full h-auto object-contain bg-canvas" loading="lazy" />
+          <img src="/pcag-power-wall.png" width="1417" height="996" alt="PCAG power wall chart at INT4 to INT3" class="w-full h-auto object-contain bg-canvas" loading="lazy" />
         </div>
 
         <p class="text-sm text-dim mb-5" style="font-family: var(--font-mono);">
@@ -705,18 +828,20 @@ const findings = [
       </div>
 
       <p class="text-sub leading-relaxed lang-en">
-        I study compilers and systems engineering and build them as working software. The Xazz toolchain is a
-        single family of languages — a DSL, a transpiler, and a visual editor — that share one typed AST and one
-        philosophy: move errors from runtime to compile time. Xz extends that idea to general-purpose code, and
-        next.xz and rails.xz carry it into web frameworks so AI-written backend logic can be generated, verified,
-        and approved by a human inside Next.js and Rails.
+        I study compilers and systems engineering and build them as working software. My flagship is
+        <strong>Xdaptive</strong>, an adaptive computing OS that composes software around the task instead of a
+        fixed program. The Xazz toolchain is a single family of languages — a DSL, a transpiler, and a visual
+        editor — that share one typed AST and one philosophy: move errors from runtime to compile time. Xz
+        extends that idea to general-purpose code, and next.xz and rails.xz carry it into web frameworks so
+        AI-written backend logic can be generated, verified, and approved by a human inside Next.js and Rails.
       </p>
       <p class="text-sub leading-relaxed lang-kr">
-        컴파일러와 시스템 엔지니어링을 공부하고, 그걸 동작하는 소프트웨어로 만들고 있습니다. Xazz 툴체인은 DSL,
-        트랜스파일러, 비주얼 에디터가 하나의 타입드 AST와 하나의 원칙, 즉 에러는 런타임이 아니라 컴파일 타임에
-        잡는다는 생각을 공유하는 한 가족입니다. Xz는 이 아이디어를 범용 코드로 확장한 것이고, next.xz와 rails.xz는
-        그걸 웹 프레임워크로 가져와서 AI가 쓴 백엔드 로직을 Next.js와 Rails 안에서 생성하고 검증하고 승인하게
-        만듭니다.
+        컴파일러와 시스템 엔지니어링을 공부하고, 그걸 동작하는 소프트웨어로 만들고 있습니다. 플래그십은 고정된
+        프로그램 대신 작업을 중심으로 소프트웨어를 구성하는 적응형 컴퓨팅 OS, <strong>Xdaptive</strong>입니다.
+        Xazz 툴체인은 DSL, 트랜스파일러, 비주얼 에디터가 하나의 타입드 AST와 하나의 원칙, 즉 에러는 런타임이 아니라
+        컴파일 타임에 잡는다는 생각을 공유하는 한 가족입니다. Xz는 이 아이디어를 범용 코드로 확장한 것이고,
+        next.xz와 rails.xz는 그걸 웹 프레임워크로 가져와서 AI가 쓴 백엔드 로직을 Next.js와 Rails 안에서 생성하고
+        검증하고 승인하게 만듭니다.
       </p>
     </section>
 

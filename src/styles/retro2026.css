@@ -248,10 +248,12 @@
 .r-read { font-family: var(--f-text); font-weight: 400; font-size: clamp(16px, 1.28vw, 17.5px); line-height: 1.95; letter-spacing: -0.003em; }
 .r-read p { margin: 0 0 1.5em; }
 .r-read p:last-child { margin-bottom: 0; }
+/* 에필로그 결구 — 한 문장만 강조한다. 앞뒤 문단에는 아무 표시도 하지 않는다.
+   글자 서체와 크기는 본문과 똑같이 두고, 왼쪽 실선 하나로만 세운다. */
 .r-read p.r-line-em {
-  font-family: var(--f-display); font-weight: var(--f-display-w, 600);
-  font-size: clamp(20px, 2.3vw, 31px); line-height: 1.5; letter-spacing: -0.025em;
-  color: var(--fg); margin: 1.5em 0 1.6em;
+  margin: clamp(38px, 6.5vh, 70px) 0;
+  padding-left: clamp(16px, 2.2vw, 24px);
+  border-left: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .r-hr { height: 1px; background: var(--line); border: 0; margin: 0; }

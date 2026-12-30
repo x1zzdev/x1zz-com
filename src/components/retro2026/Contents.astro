@@ -1,6 +1,7 @@
 ---
-// 목차 — 표지 다음에 오는 색인. 길게 늘어놓지 않는다.
-// 짧은 라벨만 작은 격자로 깔아, 읽는 흐름을 잡고 곧바로 본문으로 넘어가게 한다.
+// 목차 — 표지 다음에 오는 색인.
+// 넓은 화면에서는 색인처럼 펼쳐 두고, 좁은 화면에서는 접어 둔다.
+// (모바일에서 목차가 첫 화면을 다 차지해 글 읽기를 막던 문제)
 const items = [
   { id: 'prologue', num: '',     label: '프롤로그' },
   { id: '1',        num: '1.',   label: '나만의 이름' },
@@ -22,22 +23,50 @@ const items = [
 <section class="r-chapter r-contents" id="ch-contents" data-ch="prologue" data-toc-label="목차">
   <div class="r-inner">
     <h2 class="r-sr">목차</h2>
-    <ol class="r-toc-page">
-      {items.map((it) => (
-        <li>
-          <a href={`#ch-${it.id}`} class="r-toc-page-item">
-            <span class="r-toc-page-num">{it.num || '·'}</span>
-            <span class="r-toc-page-label">{it.label}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
+    <details class="r-toc-details" id="toc-details" open>
+      <summary class="r-toc-summary">
+        <span class="r-toc-summary-k">목차</span>
+        <span class="r-toc-summary-r">
+          <span class="r-toc-summary-c">{items.length}장</span>
+          <svg class="r-toc-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6.5 8 10.5l4-4" />
+          </svg>
+        </span>
+      </summary>
+      <ol class="r-toc-page">
+        {items.map((it) => (
+          <li>
+            <a href={`#ch-${it.id}`} class="r-toc-page-item">
+              <span class="r-toc-page-num">{it.num || '·'}</span>
+              <span class="r-toc-page-label">{it.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
   </div>
 </section>
+
+<script is:inline>
+  // 넓은 화면에서는 펼치고, 좁은 화면에서는 접는다.
+  // 표지 바로 아래라 첫 화면에는 그려지지 않으므로 깜빡임은 없다.
+  (function () {
+    var d = document.getElementById('toc-details');
+    if (!d) return;
+    var wide = window.matchMedia('(min-width: 761px)');
+    function sync() { d.open = wide.matches; }
+    sync();
+    if (wide.addEventListener) wide.addEventListener('change', sync);
+    else if (wide.addListener) wide.addListener(sync);
+  })();
+</script>
 
 <style>
   /* 표지 바로 뒤. 큰 여백과 큰 활자를 버리고 색인처럼 낮춘다. */
   .r-contents { padding-top: clamp(48px, 8vh, 96px); padding-bottom: clamp(48px, 8vh, 96px); }
+
+  /* 넓은 화면에서는 늘 펼쳐져 있으니 요약 줄이 필요 없다. */
+  .r-toc-summary { display: none; }
 
   .r-toc-page {
     list-style: none;
@@ -73,8 +102,43 @@ const items = [
   }
   .r-toc-page-item:hover .r-toc-page-num { color: var(--accent); }
 
-  @media (max-width: 640px) {
-    .r-toc-page { grid-template-columns: 1fr; }
-    .r-toc-page-item { grid-template-columns: 28px 1fr; gap: 10px; padding: 10px 2px; }
+  /* ── 좁은 화면: 목차를 접어 둔다 ─────────────────────────────────────
+     펼치면 두 칸으로 촘촘히 깔아 세로로 길어지지 않게 한다. */
+  @media (max-width: 760px) {
+    .r-contents { padding-top: clamp(28px, 5vh, 48px); padding-bottom: clamp(32px, 5.5vh, 56px); }
+
+    .r-toc-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 0 2px;
+      border-top: 1px solid var(--line);
+      font-family: var(--f-text);
+      font-size: 14px;
+      color: var(--fg);
+      cursor: pointer;
+      list-style: none;
+    }
+    .r-toc-summary::-webkit-details-marker { display: none; }
+    .r-toc-details:not([open]) .r-toc-summary { border-bottom: 1px solid var(--line); }
+    .r-toc-summary-r { display: inline-flex; align-items: center; gap: 10px; }
+    .r-toc-summary-c {
+      font-family: var(--f-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .r-toc-chev { color: var(--muted); transition: transform 0.25s var(--ease); }
+    .r-toc-details[open] .r-toc-chev { transform: rotate(180deg); }
+
+    .r-toc-page {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 18px;
+      margin-top: 4px;
+    }
+    .r-toc-page-item { grid-template-columns: 26px 1fr; gap: 8px; padding: 9px 2px; }
+    .r-toc-page-label { font-size: 13.5px; }
   }
 </style>

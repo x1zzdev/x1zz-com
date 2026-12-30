@@ -9,6 +9,12 @@ const COMMITS = 2150;
 <section class="r-open" data-variant={variant} {...(preview ? {} : { id: 'top' })} aria-label="표지">
   <div class="r-open-inner">
     <h1 class="r-open-title">2026<br />회고록</h1>
+    <!-- 저자명은 제목과 같은 활자 언어 안에서, 제목보다 낮은 위계로 둔다.
+         (책의 관례: 표지와 제목 페이지는 제목과 저자를 나란히 싣는다) -->
+    <p class="r-open-by">
+      <span class="r-open-by-k">지은이</span>
+      <span class="r-open-by-n">장서우</span>
+    </p>
   </div>
   <canvas class="r-open-canvas" data-commits={COMMITS} aria-hidden="true"></canvas>
 </section>
@@ -169,6 +175,26 @@ const COMMITS = 2150;
     letter-spacing: -0.045em;
     margin: 0;
   }
+  /* 지은이 — 제목 아래, 같은 왼쪽 선에. 자간을 넓혀 이름을 세운다. */
+  .r-open-by {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(10px, 1.4vw, 18px);
+    margin: clamp(20px, 3.6vh, 42px) 0 0;
+  }
+  .r-open-by-k {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.26em;
+    color: var(--muted);
+  }
+  .r-open-by-n {
+    font-family: var(--f-text);
+    font-weight: 500;
+    font-size: clamp(15px, 1.5vw, 21px);
+    letter-spacing: 0.24em;
+    color: color-mix(in srgb, var(--fg) 94%, transparent);
+  }
 
   /* tape — 제목은 위, 기록은 아래를 가로지르는 띠 */
   .r-open[data-variant='tape'] { align-items: flex-start; flex-direction: column; }
@@ -192,11 +218,15 @@ const COMMITS = 2150;
   @media (max-width: 860px) and (max-height: 560px) {
     .r-open { padding-top: 52px; padding-bottom: 28px; }
     .r-open-title { font-size: clamp(30px, 7vw, 84px); }
+    .r-open-by { margin-top: 12px; }
+    .r-open-by-k { font-size: 11px; }
+    .r-open-by-n { font-size: 15px; }
     .r-open-canvas { height: min(190px, 26vh); margin-top: 14px; }
   }
   /* 데스크톱에서 창 높이가 낮을 때는 위아래 여백만 줄인다. */
   @media (min-width: 861px) and (max-height: 560px) {
     .r-open { padding-top: 72px; padding-bottom: 48px; }
     .r-open-title { font-size: clamp(40px, 7.4vw, 104px); }
+    .r-open-by { margin-top: 18px; }
   }
 </style>

@@ -272,8 +272,24 @@
 /* ── Figure / plate ──────────────────────────────────────────────────────── */
 .r-fig { border: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 92%, #000); overflow: hidden; }
 .r-fig img { display: block; width: 100%; height: auto; }
+/* 넓은 그림은 눌러서 원본 크기로 열 수 있다. 터치 기기에서는 안내가 항상 보인다. */
+.r-zoom { position: relative; display: block; }
+.r-zoom::after {
+  content: "원본 보기 ↗";
+  position: absolute; right: 8px; top: 8px;
+  padding: 6px 9px;
+  font-family: var(--f-text); font-size: 12px; font-weight: 500; line-height: 1;
+  color: #F2F4F7;
+  background: rgba(6, 8, 11, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+  pointer-events: none;
+}
+.r-zoom:hover::after, .r-zoom:focus-visible::after { opacity: 1; }
+@media (hover: none) { .r-zoom::after { opacity: 1; } }
 .r-cap {
-  font-family: var(--f-text); font-size: 12.5px;
+  font-family: var(--f-text); font-size: 13px;
   color: var(--muted); padding: 10px 12px; border-top: 1px solid var(--line);
 }
 

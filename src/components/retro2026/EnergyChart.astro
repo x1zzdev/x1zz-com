@@ -24,7 +24,7 @@ const rows = [
   <figure class="r-fig">
     <div class="r-code">
       <div class="r-code-bar"><span class="fname">examples/air_pipeline.xgy</span></div>
-      <pre><code>{xgy}</code></pre>
+      <pre><code>{xgy.split('\n').map((line) => <span class="cl">{line}</span>)}</code></pre>
     </div>
     <figcaption class="r-cap">Xergy 예제</figcaption>
   </figure>
@@ -44,7 +44,7 @@ const rows = [
 </div>
 
 <figure class="r-fig" style="margin-top: clamp(28px,5vh,52px);">
-  <img src="/pcag-power-wall.png" width="1417" height="996" alt="양자화 비트에 따른 정확도 손실을 나타낸 PCAG 연구 그래프" loading="lazy" />
+  <a class="r-zoom" href="/pcag-power-wall.png" target="_blank" rel="noopener"><img src="/pcag-power-wall.png" width="1417" height="996" alt="양자화 비트에 따른 정확도 손실을 나타낸 PCAG 연구 그래프" loading="lazy" /></a>
   <figcaption class="r-cap">PCAG 연구 · 양자화 비트를 낮출수록 정확도 손실이 커지는 구간을 정리한 그래프. INT4에서 INT3으로 내려갈 때 기울기는 비트당 5.68.</figcaption>
 </figure>
 
@@ -58,7 +58,7 @@ const rows = [
   .r-src-val { font-size: 15px; color: var(--fg); font-weight: 500; }
   .r-src-note { grid-column: 1; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
   .r-src-tag {
-    grid-row: 1; grid-column: 2; font-size: 11px; color: var(--muted);
+    grid-row: 1; grid-column: 2; font-size: 12px; color: var(--muted);
     border-bottom: 1px solid var(--line); white-space: nowrap; padding-bottom: 2px;
   }
   .r-src-row:has(.r-src-tag) .r-src-note { color: color-mix(in srgb, var(--muted) 90%, transparent); }

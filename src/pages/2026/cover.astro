@@ -1,0 +1,48 @@
+---
+// 임시 비교 페이지 — /2026/cover
+// 표지 시안 세 가지. 고르고 나면 지운다.
+import Cover from '../../components/retro2026/Cover.astro';
+const variants = [
+  { v: 'poster', n: 'D', d: '포스터 — 트레이스를 깔고 활자가 화면 밖으로 잘린다' },
+  { v: 'type', n: 'E', d: '활자 — 2026이라는 글자를 2,150개의 점으로 그린다' },
+  { v: 'field', n: 'F', d: '색면 — 형광 단색 바탕, 활자는 녹아웃' },
+];
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>표지 시안 — 2026 회고록</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Noto+Serif+KR:wght@600&display=swap" />
+  </head>
+  <body>
+    <div class="r-body" data-ch="prologue">
+      <div class="r-bg" aria-hidden="true"></div>
+      {variants.map((it) => (
+        <div class="wrap">
+          <p class="tag">{it.n}. {it.d}</p>
+          <Cover variant={it.v as any} preview />
+        </div>
+      ))}
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  @import '../../styles/retro2026.css';
+  body { margin: 0; }
+  .wrap { position: relative; }
+  .tag {
+    position: absolute; z-index: 6; left: 16px; top: 12px;
+    font-family: var(--f-mono); font-size: 11px; color: var(--muted);
+    margin: 0; pointer-events: none;
+  }
+</style>

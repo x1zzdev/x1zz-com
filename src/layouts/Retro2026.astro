@@ -1,0 +1,213 @@
+---
+import '../styles/retro2026.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = '2026 회고록 — x1zz',
+  description = '2026년 한 해 동안 경험하고, 만들고, 고민한 것들. 장서우(x1zz)의 개인 회고록.',
+} = Astro.props;
+
+const site = 'https://x1zz.com';
+const path = '/2026';
+const ogImage = site + '/og-main.png';
+
+// 목차 — 원고의 장 순서 그대로. 번호는 1. 2. 3. 형식만 사용한다.
+const toc = [
+  { id: 'prologue', num: '',     label: '프롤로그. 처음으로 방향을 결정하다' },
+  { id: '1',        num: '1.',   label: 'A Name of My Own' },
+  { id: '2',        num: '2.',   label: '처음으로 나만의 언어를 만들다' },
+  { id: '3',        num: '3.',   label: 'Xazz. 아이디어를 시스템으로' },
+  { id: '4',        num: '4.',   label: '혼자 만드는 사람에서 함께 만드는 사람으로' },
+  { id: '5',        num: '5.',   label: 'Xz와 그 주변의 실험들' },
+  { id: '6',        num: '6.',   label: '연산의 비용을 생각하다' },
+  { id: '7',        num: '7.',   label: 'Xdaptive. 경험하지 않았기에 시작할 수 있었던 도전' },
+  { id: '8',        num: '8.',   label: '내가 믿게 된 것들' },
+  { id: '9',        num: '9.',   label: '내가 원한다는 것' },
+  { id: '10',       num: '10.',  label: '내가 만들고 싶은 세계' },
+  { id: '11',       num: '11.',  label: '내가 만든 세계 밖에서' },
+  { id: '12',       num: '12.',  label: '아직 만들고 싶은 것이 많다' },
+  { id: 'epilogue', num: '',     label: '에필로그. 현재는 미래를 원하고, 미래는 현재를 원한다.' },
+];
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="google" content="notranslate" />
+    <meta http-equiv="Content-Language" content="ko" />
+    <link rel="canonical" href={site + path} />
+
+    <link rel="icon" type="image/png" href="/favicon-2026.png" />
+    <link rel="icon" href="/favicon-2026.ico" />
+    <link rel="apple-touch-icon" href="/favicon-2026.png" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="x1zz" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={site + path} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#0A0B0D" />
+
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <!-- 본문·라벨 Pretendard (다이나믹 서브셋) · 코드 JetBrains Mono · 장 제목 Noto Serif KR -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body class="r-body" data-ch="prologue">
+    <div class="r-bg" aria-hidden="true"></div>
+    <div class="r-grain" aria-hidden="true"></div>
+
+    <div class="r-prog" aria-hidden="true"><div class="r-prog-fill" id="r-prog-fill"></div></div>
+
+    <nav class="r-rail" id="r-rail" aria-label="목차">
+      <div class="r-rail-head">목차</div>
+      {toc.map((t) => (
+        <a class="r-toc-item" href={`#ch-${t.id}`} data-toc={t.id}>
+          <span class="r-toc-num">{t.num || '·'}</span>
+          <span class="r-toc-label">{t.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <button class="r-toc-btn" id="r-toc-btn" aria-expanded="false" aria-controls="r-sheet">
+      <span class="dot"></span><span id="r-toc-cur">목차</span>
+    </button>
+
+    <div class="r-sheet" id="r-sheet" role="dialog" aria-modal="true" aria-label="목차">
+      <div class="r-sheet-head">
+        <div class="r-rail-head" style="margin:0">목차</div>
+        <button class="r-toc-btn" id="r-sheet-close" style="position:static;display:inline-flex">닫기 ✕</button>
+      </div>
+      {toc.map((t) => (
+        <a class="r-toc-item" href={`#ch-${t.id}`} data-toc={t.id}>
+          <span class="r-toc-num">{t.num || '·'}</span>
+          <span class="r-toc-label">{t.label}</span>
+        </a>
+      ))}
+    </div>
+
+    <main class="r-shell">
+      <slot />
+    </main>
+
+    <script>
+      // ── chapter theme switching + progress + toc ──────────────────────────
+      const body = document.body;
+      const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-ch]'));
+      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
+      const fill = document.getElementById('r-prog-fill');
+      const cur = document.getElementById('r-toc-cur');
+      const rail = document.getElementById('r-rail');
+
+      let ticking = false;
+      let lastCh: string | null = null;
+      function update() {
+        ticking = false;
+        const y = window.scrollY;
+        const vh = window.innerHeight;
+        const mid = y + vh * 0.42;
+
+        let active = sections[0];
+        for (const s of sections) {
+          if (s.offsetTop <= mid) active = s;
+        }
+        if (active) {
+          const ch = active.dataset.ch!;
+          if (lastCh !== ch) {
+            lastCh = ch;
+            body.dataset.ch = ch;
+            const label = active.dataset.tocLabel || '';
+            if (cur) cur.textContent = label;
+            for (const a of tocLinks) {
+              a.setAttribute('aria-current', a.dataset.toc === ch ? 'true' : 'false');
+            }
+            const on = tocLinks.find((a) => a.dataset.toc === ch && a.closest('.r-rail'));
+            if (on && rail) {
+              // 레일만 스크롤한다. scrollIntoView는 페이지까지 움직여서 쓸 수 없다.
+              const r = on.getBoundingClientRect();
+              const rr = rail.getBoundingClientRect();
+              const pad = 56;
+              if (r.top < rr.top + pad) rail.scrollTop += r.top - rr.top - pad;
+              else if (r.bottom > rr.bottom - pad) rail.scrollTop += r.bottom - rr.bottom + pad;
+            }
+          }
+        }
+
+        const max = document.documentElement.scrollHeight - vh;
+        if (fill) fill.style.height = `${Math.min(100, Math.max(0, (y / max) * 100))}%`;
+      }
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+
+      // ── scroll reveal ────────────────────────────────────────────────────
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const rvs = document.querySelectorAll('.r-rv');
+      if (reduce) {
+        rvs.forEach((el) => el.classList.add('in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px', threshold: 0.08 }
+        );
+        rvs.forEach((el) => io.observe(el));
+      }
+
+      // ── mobile contents sheet ────────────────────────────────────────────
+      const sheet = document.getElementById('r-sheet');
+      const openBtn = document.getElementById('r-toc-btn');
+      const closeBtn = document.getElementById('r-sheet-close');
+      function setSheet(open: boolean) {
+        if (!sheet) return;
+        sheet.classList.toggle('open', open);
+        openBtn?.setAttribute('aria-expanded', String(open));
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+      openBtn?.addEventListener('click', () => setSheet(true));
+      closeBtn?.addEventListener('click', () => setSheet(false));
+      sheet?.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) setSheet(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setSheet(false);
+      });
+    </script>
+    <slot name="scripts" />
+  </body>
+</html>

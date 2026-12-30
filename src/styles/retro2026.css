@@ -1,0 +1,487 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   2026 회고록 — /2026
+   A single work. Thirteen temperatures.
+
+   Unifying language (inherited from the x1zz instrument aesthetic, stretched):
+     · near-black canvas, 1px rules, mono labels, generous margins
+     · serif for the voice, sans for the record, mono for the machine
+     · one accent per chapter; the accent is the chapter's temperature
+   Each chapter changes --bg / --fg / --accent / --line. A fixed layer reads
+   the active chapter's tokens, so the whole page shifts mood as you scroll.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@import "tailwindcss";
+
+/* ── Type ────────────────────────────────────────────────────────────────── */
+:root {
+  /* 서체는 여기만 바꾸면 페이지 전체에 적용된다. */
+  --f-text: 'Pretendard Variable', Pretendard, 'Noto Sans KR', ui-sans-serif, system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --f-display: 'Noto Serif KR', Georgia, serif;  /* 장 제목 · 시 · 에필로그 문장 */
+  --f-display-w: 600;
+  /* 코드. 한글은 Pretendard로 떨어지게 해야 깨지지 않는다. */
+  --f-mono: 'JetBrains Mono', 'Pretendard Variable', Pretendard, ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --f-serif: var(--f-display);
+  --f-sans: var(--f-text);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-theme: cubic-bezier(0.45, 0, 0.25, 1);
+  --rail-w: 208px;
+  --gut: clamp(20px, 5vw, 72px);
+}
+
+/* ── Chapter temperatures ────────────────────────────────────────────────── */
+/* Default = opening */
+.r-body {
+  --bg:    #0A0B0D;
+  --bg2:   #0E1013;
+  --fg:    #E8EBEF;
+  --muted: #79818E;
+  --line:  #23272E;
+  --accent:#00FFA3;
+  --accent2:#38C8FF;
+  --warn:  #E8B35B;
+}
+
+.r-body[data-ch="prologue"] { --bg:#0C0D0F; --bg2:#101216; --fg:#E8EBEF; --muted:#79818E; --line:#242830; --accent:#00FFA3; }
+.r-body[data-ch="1"]  { --bg:#0B0B0C; --bg2:#111112; --fg:#F5F5F4; --muted:#8A8A88; --line:#242423; --accent:#FFFFFF; }
+.r-body[data-ch="2"]  { --bg:#0A0D12; --bg2:#0E131B; --fg:#E6EAF2; --muted:#7C8798; --line:#1E2733; --accent:#5B9BFF; }
+.r-body[data-ch="3"]  { --bg:#0B0C0F; --bg2:#101216; --fg:#E9ECF1; --muted:#7C8593; --line:#22262D; --accent:#00FFA3; }
+.r-body[data-ch="4"]  { --bg:#0C0E11; --bg2:#111419; --fg:#E9ECF1; --muted:#828B99; --line:#222831; --accent:#7DD3FC; }
+.r-body[data-ch="5"]  { --bg:#0A0F14; --bg2:#0D141C; --fg:#E6EEF5; --muted:#7B8798; --line:#1D2833; --accent:#38C8FF; }
+.r-body[data-ch="6"]  { --bg:#100C08; --bg2:#16110B; --fg:#F1E9DE; --muted:#A08F7A; --line:#2C2317; --accent:#FFB454; }
+.r-body[data-ch="7"]  { --bg:#08090B; --bg2:#0D0F13; --fg:#EAECEF; --muted:#818A96; --line:#1F242C; --accent:#9FB4FF; }
+.r-body[data-ch="8"]  { --bg:#E5E2D8; --bg2:#EDEAE1; --fg:#000000; --muted:#3F3D38; --line:#CFCBBE; --accent:#8E3416; }
+
+/* 종이 장. 타이포를 테마가 아니라 장 자체에 묶는다.
+   테마가 바뀔 때 굵기·크기가 함께 바뀌면 문서 높이가 흔들려 스크롤이 튄다. */
+.r-paper {
+  -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto;
+  font-weight: 500;
+}
+.r-paper .r-read { font-weight: 500; font-size: clamp(16.5px, 1.34vw, 18.5px); }
+.r-paper .r-belief-item .bt { font-weight: 500; }
+.r-body[data-ch="9"]  { --bg:#060607; --bg2:#0B0B0D; --fg:#FAFAFA; --muted:#8C8C8E; --line:#212123; --accent:#E5484D; }
+.r-body[data-ch="10"] { --bg:#05070E; --bg2:#090C16; --fg:#E9EEF8; --muted:#7A85A0; --line:#161C2E; --accent:#7C5CFF; --accent2:#38E8FF; }
+.r-body[data-ch="11"] { --bg:#0E1110; --bg2:#121614; --fg:#C9CFC9; --muted:#6E766E; --line:#1E241F; --accent:#8FA396; }
+.r-body[data-ch="12"] { --bg:#0C0F0E; --bg2:#111613; --fg:#EAF2EC; --muted:#7E8C83; --line:#1F2822; --accent:#6EE7A8; }
+.r-body[data-ch="epilogue"] { --bg:#0A0B0D; --bg2:#0E1013; --fg:#E8EBEF; --muted:#79818E; --line:#23272E; --accent:#00FFA3; }
+
+.r-body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-text);
+  /* Korean line breaking: never split a word mid-syllable. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  transition: background-color 1.15s var(--ease-theme), color 1.15s var(--ease-theme);
+}
+
+/* The fixed backdrop carries the chapter colour so sections can stay open. */
+.r-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--bg2) 100%, transparent) 0%, transparent 60%),
+    var(--bg);
+  transition: background-color 1.15s var(--ease-theme);
+  pointer-events: none;
+}
+.r-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.r-shell { position: relative; z-index: 1; }
+/* Keep the reading surface clear of the fixed contents rail. */
+@media (min-width: 1081px) {
+  .r-shell { padding-left: var(--rail-w); }
+}
+
+.r-chapter {
+  position: relative;
+  padding: clamp(88px, 16vh, 190px) var(--gut) clamp(88px, 14vh, 170px);
+  scroll-margin-top: 0;
+}
+.r-inner { max-width: 1180px; margin: 0 auto; }
+.r-narrow { max-width: 680px; margin: 0 auto; }
+
+/* ── Contents rail ───────────────────────────────────────────────────────── */
+.r-rail {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--rail-w);
+  z-index: 40;
+  padding: 40px 20px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  border-right: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  background: var(--bg);
+  transition: background-color 1.15s var(--ease-theme), border-color 1.15s var(--ease-theme);
+  scrollbar-width: none;
+}
+.r-rail::-webkit-scrollbar { display: none; }
+
+.r-rail-head {
+  font-family: var(--f-text);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.r-toc-item {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--f-text);
+  transition: color 0.2s var(--ease);
+}
+.r-toc-item:hover { color: var(--fg); }
+.r-toc-num {
+  font-family: var(--f-text);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  transition: color 0.25s var(--ease);
+}
+.r-toc-item[aria-current="true"] { color: var(--fg); }
+.r-toc-item[aria-current="true"] .r-toc-num { color: var(--accent); }
+.r-toc-item[aria-current="true"] .r-toc-label { font-weight: 600; }
+.r-toc-label { overflow: hidden; text-overflow: ellipsis; }
+
+/* progress: a vertical hairline that fills with reading */
+.r-prog {
+  position: fixed; top: 0; left: 0;
+  width: 2px; height: 100vh; z-index: 41;
+  background: transparent; pointer-events: none;
+}
+.r-prog-fill {
+  width: 100%; height: 0%;
+  background: var(--accent);
+  transition: background-color 1.15s var(--ease-theme);
+}
+
+/* mobile contents */
+.r-toc-btn {
+  position: fixed; z-index: 50;
+  right: 16px; bottom: 16px;
+  display: none;
+  align-items: center; gap: 8px;
+  padding: 10px 14px;
+  font-family: var(--f-text); font-size: 12.5px;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+}
+.r-toc-btn .dot { width: 6px; height: 6px; background: var(--accent); }
+
+.r-sheet {
+  position: fixed; inset: 0; z-index: 60;
+  background: var(--bg);
+  display: none;
+  flex-direction: column;
+  padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.r-sheet.open { display: flex; }
+.r-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.r-sheet .r-toc-item { font-size: 15px; padding: 9px 0; grid-template-columns: 34px 1fr; }
+
+/* ── Typographic primitives ──────────────────────────────────────────────── */
+.r-num {
+  font-family: var(--f-display);
+  font-weight: var(--f-display-w, 600);
+  font-size: clamp(30px, 4.4vw, 54px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--fg) 26%, transparent);
+}
+
+.r-title {
+  font-family: var(--f-display);
+  font-weight: var(--f-display-w, 600);
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  font-size: clamp(28px, 4.2vw, 54px);
+  margin: 0;
+}
+.r-title--wide { font-size: clamp(34px, 6.4vw, 88px); line-height: 1.06; letter-spacing: -0.035em; }
+
+.r-lead { font-family: var(--f-text); font-size: clamp(16px, 1.5vw, 19px); line-height: 1.85; color: var(--fg); }
+.r-body-text { font-family: var(--f-text); font-size: 16.5px; line-height: 1.92; color: color-mix(in srgb, var(--fg) 88%, transparent); }
+.r-body-text p { margin: 0 0 1.35em; }
+.r-body-text p:last-child { margin-bottom: 0; }
+
+/* 읽는 칸: 본문 서체, 편한 행 길이 */
+.r-read { font-family: var(--f-text); font-weight: 400; font-size: clamp(16px, 1.28vw, 17.5px); line-height: 1.95; letter-spacing: -0.003em; }
+.r-read p { margin: 0 0 1.5em; }
+.r-read p:last-child { margin-bottom: 0; }
+.r-read p.r-line-em {
+  font-family: var(--f-display); font-weight: var(--f-display-w, 600);
+  font-size: clamp(20px, 2.3vw, 31px); line-height: 1.5; letter-spacing: -0.025em;
+  color: var(--fg); margin: 1.5em 0 1.6em;
+}
+
+.r-hr { height: 1px; background: var(--line); border: 0; margin: 0; }
+.r-mono { font-family: var(--f-mono); }
+
+/* ── Chapter header ──────────────────────────────────────────────────────── */
+.r-chead { display: grid; gap: 20px; margin-bottom: clamp(36px, 6.5vh, 72px); }
+.r-chead .r-num { margin-bottom: -4px; }
+/* 번호와 제목을 한 줄에 놓는 변형 */
+.r-chead--inline { grid-template-columns: auto 1fr; gap: 26px; align-items: baseline; }
+.r-chead--inline .r-num { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .r-chead--inline { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* ── Figure / plate ──────────────────────────────────────────────────────── */
+.r-fig { border: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 92%, #000); overflow: hidden; }
+.r-fig img { display: block; width: 100%; height: auto; }
+.r-cap {
+  font-family: var(--f-text); font-size: 12.5px;
+  color: var(--muted); padding: 10px 12px; border-top: 1px solid var(--line);
+}
+
+/* ── Code ────────────────────────────────────────────────────────────────── */
+.r-code {
+  background: color-mix(in srgb, #05070A 88%, var(--bg));
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 12.8px; line-height: 1.75;
+  overflow-x: auto;
+}
+.r-code-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-bottom: 1px solid var(--line);
+  font-size: 11px; color: var(--muted); letter-spacing: 0.04em;
+}
+.r-code-bar .fname { color: var(--fg); }
+.r-code pre { margin: 0; padding: 14px 16px; }
+.r-code code { white-space: pre; }
+.tok-k { color: #C792EA; }   /* keyword */
+.tok-t { color: #7FDBFF; }   /* type */
+.tok-s { color: #C3E88D; }   /* string */
+.tok-n { color: #F78C6C; }   /* number */
+.tok-c { color: #5A6472; font-style: italic; } /* comment */
+.tok-f { color: #82AAFF; }   /* func */
+.tok-o { color: #89DDFF; }   /* operator/punct */
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.r-accent { color: var(--accent); }
+.r-muted { color: var(--muted); }
+.r-serif { font-family: var(--f-display); }
+.r-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ═══ CH1 NAME ════════════════════════════════════════════════════════════ */
+.r-name-stage {
+  min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 30px; padding: 40px 0;
+}
+.r-name-word {
+  font-family: var(--f-mono); font-weight: 700;
+  font-size: clamp(52px, 15vw, 210px); line-height: 1;
+  letter-spacing: -0.04em; color: var(--fg);
+  user-select: none;
+}
+.r-name-word .glyph { display: inline-block; transition: transform 0.5s var(--ease), opacity 0.5s var(--ease), color 0.5s var(--ease); }
+.r-name-word .glyph.drop { opacity: 0.12; transform: translateY(-0.35em) scale(0.86); }
+.r-name-steps { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; }
+.r-name-step {
+  font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.06em;
+  color: var(--muted); border: 0; background: none; cursor: pointer;
+  padding: 6px 2px; border-bottom: 1px solid transparent;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.r-name-step:hover { color: var(--fg); }
+.r-name-step[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.r-name-note { font-family: var(--f-mono); font-size: 12px; color: var(--muted); min-height: 1.4em; letter-spacing: 0.04em; }
+
+/* ═══ CH3 XAZZ pipeline ═══════════════════════════════════════════════════ */
+.r-pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.r-pipe-node {
+  display: block;
+  flex: 1 1 120px; min-width: 116px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 70%, transparent);
+  padding: 14px 14px 16px; cursor: pointer; text-align: left;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.r-pipe-node:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.r-pipe-node[aria-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.r-pipe-node .n-idx,
+.r-pipe-node .n-name,
+.r-pipe-node .n-sub { display: block; }
+.r-pipe-node .n-idx { font-family: var(--f-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+.r-pipe-node .n-name { font-family: var(--f-mono); font-size: 14px; font-weight: 600; margin-top: 8px; color: var(--fg); }
+.r-pipe-node .n-sub { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+/* ═══ CH4 OSS ═════════════════════════════════════════════════════════════ */
+.r-pr-list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.r-pr {
+  display: grid; grid-template-columns: 74px 1fr auto; gap: 16px; align-items: baseline;
+  padding: 14px 18px; background: var(--bg); color: var(--fg); text-decoration: none;
+  transition: background 0.18s var(--ease);
+}
+.r-pr:hover { background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+.r-pr .repo { font-family: var(--f-mono); font-size: 11px; color: var(--accent); letter-spacing: 0.03em; }
+.r-pr .what { font-size: 14.5px; line-height: 1.5; }
+.r-pr .gh {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--f-text); font-size: 12.5px; font-weight: 500;
+  color: var(--accent); white-space: nowrap;
+}
+.r-pr .gh .num { font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.r-pr:hover .gh { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ═══ CH5 ecosystem graph ═════════════════════════════════════════════════ */
+.r-graph-wrap { position: relative; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 60%, transparent); }
+.r-graph-wrap canvas { display: block; width: 100%; height: auto; }
+.r-graph-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.r-graph-legend button {
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.05em;
+  color: var(--muted); border: 1px solid var(--line); background: none; padding: 5px 10px; cursor: pointer;
+}
+.r-graph-legend button:hover { color: var(--fg); border-color: var(--accent); }
+.r-graph-read { margin-top: 16px; font-size: 14px; color: var(--muted); min-height: 3em; line-height: 1.6; }
+.r-graph-read b { color: var(--fg); }
+
+/* ═══ CH6 energy ══════════════════════════════════════════════════════════ */
+
+/* ═══ CH7 Xdaptive desktop ════════════════════════════════════════════════ */
+.r-desktop {
+  border: 1px solid var(--line); background: #0A0C11; overflow: hidden;
+  box-shadow: 0 40px 90px -50px rgba(0,0,0,0.9);
+}
+.r-desktop-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.r-desktop-bar .dots { display: flex; gap: 6px; }
+.r-desktop-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2A2F3A; display: block; }
+.r-desktop-bar .title { font-family: var(--f-mono); font-size: 11px; color: var(--muted); margin-left: 8px; }
+.r-desktop-body { display: grid; grid-template-columns: 1fr 392px; min-height: 400px; }
+.r-desktop-stage { position: relative; padding: 26px; overflow: hidden; }
+.r-air {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--f-mono); font-size: 12px; color: var(--muted);
+}
+.r-ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; position: relative; z-index: 2; }
+.r-captile {
+  border: 1px solid var(--line); background: color-mix(in srgb, #0E1117 80%, transparent);
+  padding: 13px 14px; cursor: pointer; text-align: left;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.r-captile:hover { border-color: var(--accent); }
+.r-captile[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.r-captile .cn { font-family: var(--f-display); font-weight: var(--f-display-w, 600); font-size: 15px; color: var(--fg); }
+.r-captile .cm { font-size: 11.5px; color: var(--muted); margin-top: 7px; }
+.r-desktop-side { border-left: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.r-desktop-side h4 { font-family: var(--f-text); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--fg); margin: 0; }
+.r-trace { font-family: var(--f-mono); font-size: 11px; line-height: 1.9; color: var(--muted); }
+.r-trace .ok { color: var(--accent); }
+.r-trace .st { color: var(--fg); }
+
+/* ═══ CH10 city ═══════════════════════════════════════════════════════════ */
+.r-city { position: relative; border: 1px solid var(--line); overflow: hidden; background: #05070E; }
+.r-city canvas { display: block; width: 100%; height: min(72vh, 620px); }
+.r-city-hud {
+  position: absolute; left: 16px; bottom: 14px; right: 16px;
+  display: flex; justify-content: space-between; gap: 16px; pointer-events: none;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; color: color-mix(in srgb, var(--fg) 70%, transparent);
+}
+.r-city-legend {
+  position: absolute; left: 16px; right: 16px; bottom: 46px;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.06em;
+}
+.r-city-legend button {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
+  background: rgba(5,7,14,0.55); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  cursor: pointer; padding: 4px 9px; font: inherit; backdrop-filter: blur(3px);
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.r-city-legend button:hover, .r-city-legend button[aria-pressed='true'] {
+  color: #E9EEF8; border-color: color-mix(in srgb, #7C5CFF 70%, transparent);
+}
+
+/* ═══ CH11 유폐 ═══════════════════════════════════════════════════════════ */
+.r-cage { position: relative; background: #0E1110; overflow: hidden; }
+.r-cage canvas { display: block; width: 100%; height: min(88vh, 760px); }
+.r-poem {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px var(--gut); text-align: center; pointer-events: none;
+}
+.r-poem-lines { display: grid; gap: clamp(10px, 2.4vh, 26px); max-width: 640px; }
+.r-poem-lines p {
+  font-family: var(--f-display); font-size: clamp(17px, 2.3vw, 27px); line-height: 1.6;
+  color: #DDE3DD; margin: 0; opacity: 0.14;
+  transition: opacity 0.9s var(--ease), color 0.9s var(--ease);
+}
+.r-poem-lines p.on { opacity: 1; }
+.r-poem-lines p.last.on { color: #fff; }
+.r-poem-title { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.4em; color: var(--muted); margin-bottom: 26px; text-transform: uppercase; }
+.r-still { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 80px var(--gut); }
+.r-still .word { font-family: var(--f-display); font-size: clamp(22px, 4vw, 44px); color: var(--muted); letter-spacing: -0.01em; }
+
+/* ═══ CH8 paper / CH9 desire ══════════════════════════════════════════════ */
+.r-belief { display: grid; gap: 0; }
+.r-belief-item {
+  display: grid; grid-template-columns: 1fr; gap: 0;
+  padding: clamp(30px, 5.5vh, 60px) 0; border-top: 1px solid var(--line); align-items: start;
+}
+.r-belief-item:last-child { border-bottom: 1px solid var(--line); }
+.r-belief-item h3 { font-family: var(--f-display); font-size: clamp(22px, 3vw, 34px); font-weight: 600; margin: 0 0 16px; letter-spacing: -0.02em; }
+.r-belief-item .bt { font-family: var(--f-display); font-size: 17px; line-height: 1.95; color: color-mix(in srgb, var(--fg) 84%, transparent); }
+.r-belief-item .bt p { margin: 0 0 1.1em; }
+
+
+/* ═══ CH12 list ═══════════════════════════════════════════════════════════ */
+.r-want { display: grid; gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.r-want-row { display: grid; grid-template-columns: 54px 1fr; gap: 20px; padding: 20px 4px; background: var(--bg); align-items: baseline; }
+.r-want-row .wi { font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+.r-want-row .wt { font-size: 16.5px; line-height: 1.7; color: color-mix(in srgb, var(--fg) 90%, transparent); }
+
+/* ═══ EPILOGUE ════════════════════════════════════════════════════════════ */
+.r-epi { min-height: 88svh; display: flex; flex-direction: column; justify-content: center; }
+.r-epi-end { font-family: var(--f-mono); font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+.r-epi-end a { color: var(--muted); border-bottom: 1px solid var(--line); }
+.r-epi-end a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .r-rail { display: none; }
+  .r-toc-btn { display: inline-flex; }
+  .r-prog { display: none; }
+}
+@media (max-width: 760px) {
+  :root { --gut: 22px; }
+  .r-desktop-body { grid-template-columns: 1fr; }
+  .r-desktop-side { border-left: 0; border-top: 1px solid var(--line); }
+  .r-pr { grid-template-columns: 1fr; gap: 6px; }
+    /* the city HUD stacks so the legend and the read-out never collide */
+  .r-city-legend { bottom: 92px; }
+  .r-city-hud { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 10px; }
+  .r-city-hud::before { height: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-body, .r-bg, .r-rail { transition: none; }
+}

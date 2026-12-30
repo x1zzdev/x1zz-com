@@ -1,0 +1,180 @@
+---
+// Ch5 — 프로젝트 관계도.
+// 노드 설명은 원고에 있는 문장만 쓴다. 원고에 없는 프로젝트는 넣지 않는다.
+const nodes = [
+  { id: 'x1zzLang', x: 0.15, y: 0.30, label: 'x1zzLang',
+    desc: '데이터 분석을 위한 DSL.',
+    link: '' },
+  { id: 'gate', x: 0.30, y: 0.11, label: 'x1zz-gate',
+    desc: '2026 코드게이트 AI 스타트업 해커톤에서 팀원들과 기획했던 보안 프로젝트.',
+    link: '' },
+  { id: 'Xazz', x: 0.45, y: 0.52, label: 'Xazz',
+    desc: 'AI 파이프라인을 안전하게 구성하고 관리하기 위한 시스템.',
+    link: 'https://github.com/x1zzdev/Xazz' },
+  { id: 'Xergy', x: 0.62, y: 0.15, label: 'Xergy',
+    desc: '프로그램이 실행될 때 소비하는 에너지와 그에 따른 탄소 배출을 소프트웨어 개발 단계에서부터 고려하기 위한 프로젝트.',
+    link: 'https://github.com/x1zzdev/xergy' },
+  { id: 'Xdaptive', x: 0.72, y: 0.45, label: 'Xdaptive',
+    desc: 'AI가 사용자의 의도를 이해하고 컴퓨터 작업을 도울 수 있는 새로운 운영체제 환경을 구상하는 프로젝트.',
+    link: 'https://github.com/x1zzdev/Xdaptive' },
+  { id: 'Xz', x: 0.60, y: 0.82, label: 'Xz',
+    desc: 'AI 코드 리뷰를 위한 언어.',
+    link: 'https://github.com/x1zzdev/Xz' },
+  { id: 'nextxz', x: 0.85, y: 0.64, label: 'next.xz',
+    desc: 'Rust와 다른 언어·런타임을 연결하는 도구.',
+    link: 'https://github.com/x1zzdev/next-xz' },
+  { id: 'railsxz', x: 0.87, y: 0.90, label: 'rails.xz',
+    desc: 'Ruby on Rails를 다루는 다른 개발자와 역할을 나눠 공동 개발한 도구.',
+    link: 'https://github.com/imrubydev/rails-xz' },
+];
+
+const edges = [
+  { a: 'x1zzLang', b: 'Xazz' },
+  { a: 'gate', b: 'Xazz' },
+  { a: 'gate', b: 'Xergy' },
+  { a: 'Xazz', b: 'Xergy' },
+  { a: 'Xazz', b: 'Xdaptive' },
+  { a: 'Xz', b: 'nextxz' },
+  { a: 'Xz', b: 'railsxz' },
+  { a: 'Xz', b: 'Xazz' },
+];
+---
+
+<div class="r-graph" data-graph>
+  <div class="r-graph-wrap">
+    <canvas id="r-graph-canvas" aria-label="프로젝트 관계도"></canvas>
+  </div>
+  <div class="r-graph-legend" role="group" aria-label="프로젝트 선택">
+    {nodes.map((n) => (
+      <button type="button" data-node={n.id} aria-pressed="false">{n.label}</button>
+    ))}
+  </div>
+  <p class="r-graph-read" id="r-graph-read">프로젝트를 가리키면 이어진 곳이 함께 표시됩니다.</p>
+  <div hidden data-nodes={JSON.stringify(nodes)} data-edges={JSON.stringify(edges)}></div>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('[data-graph]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('#r-graph-canvas');
+    const readEl = root.querySelector<HTMLElement>('#r-graph-read');
+    const holder = root.querySelector<HTMLElement>('[data-nodes]');
+    if (!canvas || !holder) return;
+    const nodes = JSON.parse(holder.dataset.nodes || '[]');
+    const edges = JSON.parse(holder.dataset.edges || '[]');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const VW = 1000, VH = 620;
+    let w = 0, h = 0, scale = 1;
+    let active: string | null = null;
+    let hover: string | null = null;
+    let mouse = { x: -1, y: -1 };
+
+    const byId = Object.fromEntries(nodes.map((n: any) => [n.id, n]));
+    const neighbors = (id: string) =>
+      edges.filter((e: any) => e.a === id || e.b === id).map((e: any) => (e.a === id ? e.b : e.a));
+
+    function resize() {
+      const rect = canvas!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = (rect.width * VH) / VW;
+      canvas!.width = Math.floor(w * dpr);
+      canvas!.height = Math.floor(h * dpr);
+      canvas!.style.height = h + 'px';
+      ctx!.setTransform(dpr * (w / VW), 0, 0, dpr * (w / VW), 0, 0);
+      scale = w / VW;
+      draw();
+    }
+
+    function draw() {
+      const cs = getComputedStyle(document.body);
+      const fg = cs.getPropertyValue('--fg').trim();
+      const muted = cs.getPropertyValue('--muted').trim();
+      const accent = cs.getPropertyValue('--accent').trim();
+
+      ctx!.clearRect(0, 0, VW, VH);
+      const focus = active || hover;
+      const near = focus ? neighbors(focus) : [];
+
+      for (const e of edges) {
+        const A = byId[e.a], B = byId[e.b];
+        if (!A || !B) continue;
+        const on = focus && (e.a === focus || e.b === focus);
+        ctx!.strokeStyle = on ? accent : fg;
+        ctx!.globalAlpha = focus ? (on ? 0.95 : 0.14) : 0.26;
+        ctx!.lineWidth = on ? 1.6 : 1;
+        ctx!.beginPath();
+        ctx!.moveTo(A.x * VW, A.y * VH);
+        ctx!.lineTo(B.x * VW, B.y * VH);
+        ctx!.stroke();
+      }
+
+      for (const n of nodes) {
+        const x = n.x * VW, y = n.y * VH;
+        const isFocus = focus === n.id;
+        const isNear = near.includes(n.id);
+        ctx!.globalAlpha = focus ? (isFocus || isNear ? 1 : 0.3) : 1;
+        ctx!.fillStyle = isFocus ? accent : fg;
+        const s = isFocus ? 8 : 6;
+        ctx!.fillRect(x - s / 2, y - s / 2, s, s);
+        ctx!.fillStyle = isFocus ? accent : (focus && !isNear ? muted : fg);
+        ctx!.font = '13px "JetBrains Mono", monospace';
+        ctx!.textAlign = 'left';
+        ctx!.fillText(n.label, x + 12, y + 4);
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    function pick(mx: number, my: number) {
+      for (const n of nodes) {
+        const x = n.x * VW, y = n.y * VH;
+        if (Math.abs(mx - x) < 26 && Math.abs(my - y) < 18) return n.id;
+      }
+      return null;
+    }
+
+    function setActive(id: string | null) {
+      active = id;
+      if (readEl) {
+        if (!id) {
+          readEl.textContent = '프로젝트를 가리키면 이어진 곳이 함께 표시됩니다.';
+        } else {
+          const n = byId[id];
+          readEl.innerHTML = `<b>${n.label}</b> ${n.desc}` +
+            (n.link ? ` <a href="${n.link}" target="_blank" rel="noopener">저장소 ↗</a>` : '');
+        }
+      }
+      root.querySelectorAll<HTMLButtonElement>('[data-node]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.node === id))
+      );
+      draw();
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = (e.clientX - rect.left) / scale;
+      mouse.y = (e.clientY - rect.top) / scale;
+      const id = pick(mouse.x, mouse.y);
+      canvas.style.cursor = id ? 'pointer' : 'default';
+      if (id !== hover) { hover = id; draw(); }
+    });
+    canvas.addEventListener('pointerleave', () => { hover = null; draw(); });
+    canvas.addEventListener('click', () => { setActive(hover); });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-node]').forEach((b) =>
+      b.addEventListener('click', () => setActive(b.dataset.node === active ? null : b.dataset.node!))
+    );
+
+    resize();
+    window.addEventListener('resize', resize);
+  })();
+</script>
+
+<style>
+  .r-graph-wrap { position: relative; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg2) 60%, transparent); }
+  .r-graph-wrap canvas { display: block; width: 100%; }
+  .r-graph-read a { color: var(--accent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+</style>

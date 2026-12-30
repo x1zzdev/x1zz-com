@@ -1,0 +1,323 @@
+---
+// Ch10 — the city I want to build. Not a stock sci-fi backdrop: the districts
+// are the things the manuscript actually names. Drag to move through it.
+const districts = [
+  { id: 'stadium', x: 300, label: '경기장', desc: '기술과 예술을 결합한 복합운동경기장을 구상했다. 기술 경쟁을 단순히 결과를 겨루는 행사가 아니라 하나의 문화적 경험으로 만들고 싶었던 것이다.' },
+  { id: 'studio', x: 980, label: '작업 공간', desc: '기술자와 예술가가 만나고, 창업가와 학생이 만나고, 서로 다른 분야에 관심을 가진 사람들이 자연스럽게 교류하는 환경을 만들고 싶다.' },
+  { id: 'local', x: 1680, label: '로컬', desc: '같은 지역에서 살아가는 사람들은 자연스럽게 유대감을 형성하고 서로 영향을 주고받는다. 그 과정에서 지역만의 문화와 정체성이 만들어진다.' },
+  { id: 'plaza', x: 2320, label: '광장', desc: '그곳에서는 누군가의 엉뚱한 생각이 무시되지 않고, 아직 경험이 부족한 사람도 자신의 가능성을 시험해 볼 수 있었으면 좋겠다.' },
+];
+---
+
+<div class="r-city-block" data-city>
+  <div class="r-city">
+    <canvas id="r-city-canvas" aria-label="미래도시 야경 — 드래그하여 둘러보기"></canvas>
+    <div class="r-city-legend">
+      {districts.map((d) => (
+        <button type="button" data-dist={d.id} aria-pressed="false">{d.label}</button>
+      ))}
+    </div>
+    <div class="r-city-hud">
+      <span>드래그하여 둘러보기</span>
+      <span id="r-city-read">기술적으로 발전해 있으면서도 사람들의 삶이 풍요로워지고, 그곳에 사는 것 자체가 하나의 문화적 정체성이 되는 도시</span>
+    </div>
+  </div>
+  <div hidden data-districts={JSON.stringify(districts)}></div>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('[data-city]');
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('#r-city-canvas');
+    const readEl = root.querySelector<HTMLElement>('#r-city-read');
+    const holder = root.querySelector<HTMLElement>('[data-districts]');
+    if (!canvas || !holder) return;
+    const districts = JSON.parse(holder.dataset.districts || '[]');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const VW = 1000, VH = 560;
+    const WORLD = 2700;
+    const VIEW = 900; // world units visible at once
+    let w = 0, h = 0, s = 1;
+    let camX = 900; // world x at left edge of viewport
+    let targetX = camX;
+    let dragging = false, lastX = 0, moved = 0;
+    let active: string | null = null;
+    let t0 = performance.now();
+
+    const rnd = (i: number) => {
+      const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+
+    // deterministic skyline: [x, width, height]
+    const far: number[][] = [];
+    const mid: number[][] = [];
+    for (let i = 0; i < 90; i++) far.push([i * 34 + rnd(i) * 12, 22 + rnd(i + 7) * 16, 60 + rnd(i + 3) * 120]);
+    for (let i = 0; i < 120; i++) mid.push([i * 26 + rnd(i + 40) * 14, 14 + rnd(i + 11) * 16, 90 + rnd(i + 21) * 190]);
+
+    function resize() {
+      const rect = canvas!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width; h = rect.height;
+      canvas!.width = Math.floor(w * dpr);
+      canvas!.height = Math.floor(h * dpr);
+      ctx!.setTransform(dpr * (w / VW), 0, 0, dpr * (w / VW), 0, 0);
+      s = w / VW;
+    }
+
+    function worldToScreen(wx: number) {
+      return ((wx - camX) / VIEW) * VW;
+    }
+
+    function draw(now: number) {
+      const t = (now - t0) / 1000;
+      ctx!.clearRect(0, 0, VW, VH);
+
+      // sky
+      const sky = ctx!.createLinearGradient(0, 0, 0, VH * 0.78);
+      sky.addColorStop(0, '#05070E');
+      sky.addColorStop(0.55, '#0A0C1C');
+      sky.addColorStop(1, '#1B1436');
+      ctx!.fillStyle = sky;
+      ctx!.fillRect(0, 0, VW, VH);
+
+      // horizon glow
+      const glow = ctx!.createRadialGradient(VW * 0.55, VH * 0.74, 0, VW * 0.55, VH * 0.74, VW * 0.7);
+      glow.addColorStop(0, 'rgba(124,92,255,0.22)');
+      glow.addColorStop(1, 'rgba(124,92,255,0)');
+      ctx!.fillStyle = glow;
+      ctx!.fillRect(0, 0, VW, VH);
+
+      // stars
+      ctx!.fillStyle = 'rgba(233,238,248,0.7)';
+      for (let i = 0; i < 120; i++) {
+        const sx = rnd(i * 3.3) * VW;
+        const sy = rnd(i * 7.7) * VH * 0.5;
+        const a = 0.2 + 0.6 * rnd(i + 2) * (0.6 + 0.4 * Math.sin(t * 0.6 + i));
+        ctx!.globalAlpha = a;
+        ctx!.fillRect(sx, sy, 1.2, 1.2);
+      }
+      ctx!.globalAlpha = 1;
+
+      const groundY = VH * 0.78;
+
+      // far skyline (parallax 0.25)
+      ctx!.fillStyle = '#0B0D1A';
+      for (const [bx, bw, bh] of far) {
+        const sx = ((bx - camX * 0.25) / VIEW) * VW;
+        if (sx < -60 || sx > VW + 60) continue;
+        ctx!.fillRect(sx, groundY - bh * 0.7, bw, bh * 0.7);
+      }
+
+      // mid skyline (parallax 0.6) with lit windows
+      for (const [bx, bw, bh] of mid) {
+        const sx = ((bx - camX * 0.6) / VIEW) * VW;
+        if (sx < -60 || sx > VW + 60) continue;
+        const top = groundY - bh * 0.85;
+        ctx!.fillStyle = '#0E1120';
+        ctx!.fillRect(sx, top, bw, bh * 0.85);
+        const cols = Math.max(1, Math.floor(bw / 5));
+        const rowsN = Math.max(1, Math.floor((bh * 0.85) / 7));
+        for (let cx = 0; cx < cols; cx++) {
+          for (let cy = 0; cy < rowsN; cy++) {
+            const r = rnd(bx + cx * 3 + cy * 17);
+            if (r > 0.72) {
+              const warm = rnd(bx + cy * 5) > 0.5;
+              ctx!.fillStyle = warm ? 'rgba(56,232,255,0.75)' : 'rgba(255,196,120,0.7)';
+              ctx!.fillRect(sx + cx * 5 + 1.5, top + cy * 7 + 2.5, 2, 2.6);
+            }
+          }
+        }
+      }
+
+      // ground
+      ctx!.fillStyle = '#07080F';
+      ctx!.fillRect(0, groundY, VW, VH - groundY);
+
+      // light trails
+      for (let i = 0; i < 8; i++) {
+        const y = groundY + 26 + i * 16;
+        const off = (t * (30 + i * 9)) % (VW + 200);
+        ctx!.globalAlpha = 0.32 - i * 0.03;
+        ctx!.fillStyle = i % 3 === 0 ? '#38E8FF' : (i % 3 === 1 ? '#FFC478' : '#7C5CFF');
+        ctx!.fillRect(VW - off, y, 90 + i * 10, 2);
+      }
+      ctx!.globalAlpha = 1;
+
+      // districts — landmark, tick, label
+      for (const d of districts) {
+        const sx = worldToScreen(d.x);
+        if (sx < -170 || sx > VW + 170) continue;
+        const on = active === d.id;
+        drawLandmark(d.id, sx, groundY, on);
+
+        ctx!.globalAlpha = on ? 0.9 : 0.55;
+        ctx!.strokeStyle = on ? '#7C5CFF' : 'rgba(124,92,255,0.55)';
+        ctx!.lineWidth = 1;
+        ctx!.beginPath();
+        ctx!.moveTo(sx, 60);
+        ctx!.lineTo(sx, groundY);
+        ctx!.stroke();
+        ctx!.globalAlpha = 1;
+        ctx!.fillStyle = on ? '#E9EEF8' : 'rgba(233,238,248,0.62)';
+        ctx!.font = `${on ? '600 ' : ''}11px "JetBrains Mono", monospace`;
+        ctx!.textAlign = 'center';
+        ctx!.fillText(d.label, sx, 48);
+      }
+    }
+
+    function drawLandmark(id: string, sx: number, groundY: number, on: boolean) {
+      const a = on ? 1 : 0.8;
+      if (id === 'stadium') {
+        ctx!.globalAlpha = a;
+        ctx!.strokeStyle = on ? '#38E8FF' : 'rgba(56,232,255,0.6)';
+        ctx!.lineWidth = 1.4;
+        for (let k = 0; k < 3; k++) {
+          ctx!.beginPath();
+          ctx!.ellipse(sx, groundY + 4, 168 - k * 42, 40 - k * 10, 0, Math.PI, Math.PI * 2);
+          ctx!.stroke();
+        }
+        ctx!.globalAlpha = 0.16 * a;
+        for (let k = -2; k <= 2; k++) {
+          const g = ctx!.createLinearGradient(sx + k * 40, groundY - 10, sx + k * 60, 0);
+          g.addColorStop(0, 'rgba(56,232,255,0.75)');
+          g.addColorStop(1, 'rgba(56,232,255,0)');
+          ctx!.fillStyle = g;
+          ctx!.beginPath();
+          ctx!.moveTo(sx + k * 40 - 6, groundY - 10);
+          ctx!.lineTo(sx + k * 40 + 6, groundY - 10);
+          ctx!.lineTo(sx + k * 90 + 34, 0);
+          ctx!.lineTo(sx + k * 90 - 34, 0);
+          ctx!.closePath();
+          ctx!.fill();
+        }
+        ctx!.globalAlpha = 1;
+      } else if (id === 'studio') {
+        const tw = 46, th = 252;
+        ctx!.fillStyle = '#0D1220';
+        ctx!.fillRect(sx - tw / 2, groundY - th, tw, th);
+        ctx!.globalAlpha = a;
+        ctx!.fillStyle = 'rgba(56,232,255,0.7)';
+        for (let y = groundY - th + 14; y < groundY - 12; y += 18) ctx!.fillRect(sx - tw / 2 + 6, y, tw - 12, 2);
+        ctx!.globalAlpha = 1;
+      } else if (id === 'local') {
+        for (let k = 0; k < 7; k++) {
+          const bw = 34 + rnd(k + 3) * 22, bh = 46 + rnd(k + 9) * 62;
+          const bx = sx - 132 + k * 38;
+          ctx!.fillStyle = '#0F1120';
+          ctx!.fillRect(bx, groundY - bh, bw, bh);
+          ctx!.globalAlpha = a * 0.9;
+          ctx!.fillStyle = 'rgba(255,196,120,0.8)';
+          for (let wy = groundY - bh + 8; wy < groundY - 8; wy += 12)
+            for (let wx = bx + 5; wx < bx + bw - 6; wx += 10)
+              if (rnd(wx + wy) > 0.42) ctx!.fillRect(wx, wy, 3, 3);
+          ctx!.globalAlpha = 1;
+        }
+      } else if (id === 'plaza') {
+        ctx!.globalAlpha = a;
+        for (let k = -2; k <= 2; k++) {
+          const px = sx + k * 46;
+          ctx!.strokeStyle = 'rgba(233,238,248,0.45)';
+          ctx!.lineWidth = 1.4;
+          ctx!.beginPath(); ctx!.moveTo(px, groundY); ctx!.lineTo(px, groundY - 54); ctx!.stroke();
+          ctx!.fillStyle = 'rgba(255,196,120,0.9)';
+          ctx!.beginPath(); ctx!.arc(px, groundY - 58, 3, 0, Math.PI * 2); ctx!.fill();
+        }
+        ctx!.globalAlpha = 1;
+      }
+    }
+
+    let raf = 0;
+    function loop(now: number) {
+      camX += (targetX - camX) * 0.08;
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function pick(clientX: number) {
+      const rect = canvas!.getBoundingClientRect();
+      const sx = ((clientX - rect.left) / rect.width) * VW;
+      let best: any = null, bd = 1e9;
+      for (const d of districts) {
+        const dx = Math.abs(worldToScreen(d.x) - sx);
+        if (dx < bd) { bd = dx; best = d; }
+      }
+      return bd < 130 ? best : null;
+    }
+
+    function setActive(id: string | null) {
+      active = id;
+      if (readEl) {
+        const d = districts.find((x: any) => x.id === id);
+        readEl.textContent = d ? d.desc : '기술적으로 발전해 있으면서도 사람들의 삶이 풍요로워지고, 그곳에 사는 것 자체가 하나의 문화적 정체성이 되는 도시';
+      }
+      root.querySelectorAll<HTMLButtonElement>('[data-dist]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.dist === id))
+      );
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; moved = 0; lastX = e.clientX;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = 'grabbing';
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (dragging) {
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        moved += Math.abs(dx);
+        targetX = Math.min(WORLD - VIEW, Math.max(0, targetX - dx * (VIEW / (w || 1000)) * 1.15));
+      } else {
+        const d = pick(e.clientX);
+        if (d && d.id !== active) setActive(d.id);
+      }
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      dragging = false;
+      canvas.style.cursor = 'grab';
+      if (moved < 4) {
+        const d = pick(e.clientX);
+        setActive(d ? d.id : null);
+      }
+    });
+    canvas.addEventListener('pointerleave', () => { dragging = false; canvas.style.cursor = 'grab'; });
+    canvas.addEventListener('wheel', (e) => {
+      targetX = Math.min(WORLD - VIEW, Math.max(0, targetX + (e.deltaY || e.deltaX) * 1.2));
+      e.preventDefault();
+    }, { passive: false });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-dist]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const d = districts.find((x: any) => x.id === b.dataset.dist);
+        if (d) { targetX = Math.min(WORLD - VIEW, Math.max(0, d.x - VIEW * 0.5)); setActive(d.id); }
+      })
+    );
+
+    canvas.style.cursor = 'grab';
+    resize();
+    window.addEventListener('resize', resize);
+    raf = requestAnimationFrame(loop);
+
+    // pause when offscreen
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(loop); }
+        else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      }
+    }, { threshold: 0.05 });
+    io.observe(canvas);
+  })();
+</script>
+
+<style>
+  .r-city { position: relative; border: 1px solid var(--line); overflow: hidden; background: #05070E; }
+  .r-city canvas { display: block; width: 100%; height: min(72vh, 620px); touch-action: pan-y; }
+  .r-city-hud::before {
+    content: ""; position: absolute; left: -16px; right: -16px; bottom: -14px; height: 96px;
+    background: linear-gradient(transparent, rgba(5,7,14,0.92)); pointer-events: none; z-index: -1;
+  }
+  .r-city-hud { z-index: 2; }
+</style>

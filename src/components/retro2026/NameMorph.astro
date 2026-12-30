@@ -1,0 +1,116 @@
+---
+// Ch1 — axis → xis → x1s → x1zz
+// The name is not a logo; it is a thing that changed. Typographic experiment:
+// the word mutates letter by letter, and the letters that change are the ones
+// that matter.
+const steps = [
+  { word: 'axis', note: "'중심'을 뜻하는 영단어" },
+  { word: 'xis',  note: 'a를 떼어냈다' },
+  { word: 'x1s',  note: 'i가 1이 되었다' },
+  { word: 'x1zz', note: '' },
+];
+---
+
+<div class="r-name" data-name-morph>
+  <div class="r-name-stage">
+    <div class="r-name-word" id="r-name-word" aria-live="polite" aria-label="axis"></div>
+    <div class="r-name-steps" role="group" aria-label="이름의 변화 단계">
+      {steps.map((s, i) => (
+        <button class="r-name-step" type="button" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.word}</button>
+      ))}
+    </div>
+    <p class="r-name-note" id="r-name-note">{steps[0].note}</p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('[data-name-morph]');
+    if (!root) return;
+    const wordEl = document.getElementById('r-name-word');
+    const noteEl = document.getElementById('r-name-note');
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step]'));
+    const STEPS = ['axis', 'xis', 'x1s', 'x1zz'];
+    const NOTES = [
+      "'중심'을 뜻하는 영단어",
+      'a를 떼어냈다',
+      'i가 1이 되었다',
+      '',
+    ];
+    let cur = 0;
+    let timer = 0;
+
+    function render(next: number, animate = true) {
+      if (!wordEl) return;
+      const prev = wordEl.textContent || '';
+      const word = STEPS[next];
+      wordEl.innerHTML = '';
+      wordEl.setAttribute('aria-label', word);
+      for (let i = 0; i < word.length; i++) {
+        const span = document.createElement('span');
+        span.className = 'glyph';
+        span.textContent = word[i];
+        const changed = prev[i] !== word[i];
+        if (animate && changed) {
+          span.style.animation = 'none';
+          span.style.opacity = '0';
+          span.style.transform = 'translateY(0.4em)';
+          span.style.color = 'var(--accent)';
+          requestAnimationFrame(() => {
+            span.style.transition = `opacity .5s var(--ease) ${i * 0.045}s, transform .5s var(--ease) ${i * 0.045}s, color .9s var(--ease) ${i * 0.045}s`;
+            span.style.opacity = '1';
+            span.style.transform = 'none';
+            span.style.color = '';
+          });
+        }
+        wordEl.appendChild(span);
+      }
+      if (noteEl) noteEl.textContent = NOTES[next];
+      btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === next)));
+      cur = next;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        render((cur + 1) % STEPS.length, true);
+        schedule();
+      }, 2600);
+    }
+
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        render(Number(b.dataset.step), true);
+        clearTimeout(timer);
+      })
+    );
+
+    render(0, false);
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            if (!reduce) schedule();
+          } else {
+            clearTimeout(timer);
+          }
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(root);
+  })();
+</script>
+
+<style>
+  .r-name-stage { min-height: 62vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 30px; padding: 40px 0; }
+  .r-name-word { font-family: var(--f-text); font-weight: 800; font-size: clamp(52px, 15vw, 210px); line-height: 1; letter-spacing: -0.05em; color: var(--fg); user-select: none; }
+  .r-name-word .glyph { display: inline-block; }
+  .r-name-steps { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; }
+  .r-name-step { font-family: var(--f-text); font-weight: 500; font-size: 14px; color: var(--muted); border: 0; background: none; cursor: pointer; padding: 6px 2px; border-bottom: 1px solid transparent; transition: color 0.25s var(--ease), border-color 0.25s var(--ease); }
+  .r-name-step:hover { color: var(--fg); }
+  .r-name-step[aria-pressed='true'] { color: var(--fg); border-bottom-color: var(--accent); }
+  .r-name-note { font-family: var(--f-text); font-size: 13.5px; color: var(--muted); min-height: 1.4em; }
+</style>

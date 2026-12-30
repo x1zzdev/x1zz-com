@@ -1,0 +1,119 @@
+---
+// Ch7 — Xdaptive. 데스크톱처럼 능력을 고르면 작업 환경이 바뀐다.
+// 구현된 것과 설계만 된 것을 구분해서 표시한다.
+const lifecycle = `/// A Workspace lifecycle operation (\`docs/03-workspace.md\`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Operation {
+    Create,      // Create the task environment.
+    Initialize,  // Configure the needed Capabilities and engines.
+    Execute,     // Run the task.
+    Extend,      // Add functionality.
+    Adapt,       // Change structure and interface.
+    Persist,     // Save state.
+    Restore,     // Recover a previous state.
+    Clone,       // Duplicate the environment.
+    Terminate,   // End the environment.
+}`;
+
+const air = `//! The Stage 0 Adaptive Compiler: it lowers a gate to a verified bytecode module
+//! and lowers an AIR \`plan\` to the runtime's composition-change plan.
+//!
+//! AIR is a declarative DSL with no executable logic, so the only computation it
+//! carries is an **assertion** — a gate (\`when\`) or a contract — a single typed
+//! comparison over a port. Stage 0 lowers the **gate** to an
+//! \`adaptive_vm::Module\` that returns a \`Bool\`.`;
+
+const caps = [
+  {
+    id: 'workspace', name: 'Workspace', state: '구현',
+    line: '',
+    code: lifecycle, file: 'core/workspace-runtime/src/lifecycle.rs', cap: 'Workspace 생애주기',
+  },
+  {
+    id: 'air', name: 'AIR', state: '문법 동결',
+    line: '',
+    code: air, file: 'adaptation/adaptive-compiler/src/lib.rs', cap: 'AIR 컴파일러',
+  },
+  {
+    id: 'capability', name: 'Capability', state: '설계',
+    line: 'AI는 의도를 이해하고 작업을 제안할 수 있지만, 실제 권한과 실행은 운영체제가 통제해야 한다고 생각했다.',
+    code: '', file: '', cap: '',
+  },
+  {
+    id: 'registry', name: 'Registry', state: '설계',
+    line: '',
+    code: '', file: '', cap: '',
+  },
+];
+---
+
+<div class="r-xda" data-xda>
+  <div class="r-desktop">
+    <div class="r-desktop-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="title">Xdaptive · Workspace</span>
+    </div>
+    <div class="r-desktop-body">
+      <div class="r-desktop-stage">
+        <div class="r-ws-grid">
+          {caps.map((c, i) => (
+            <button class="r-captile" type="button" data-cap={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="cn">{c.name}</span>
+              <span class="cm">{c.state}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <aside class="r-desktop-side">
+        {caps.map((c, i) => (
+          <div class="r-xda-panel" data-panel={c.id} hidden={i !== 0}>
+            <h4>{c.name}</h4>
+            {c.line && <p class="r-xda-line">{c.line}</p>}
+            {c.code ? (
+              <figure class="r-fig r-xda-code">
+                <div class="r-code">
+                  <div class="r-code-bar"><span class="fname">{c.file}</span></div>
+                  <pre><code>{c.code}</code></pre>
+                </div>
+                <figcaption class="r-cap">{c.cap}</figcaption>
+              </figure>
+            ) : (
+              <p class="r-xda-none">설계 단계</p>
+            )}
+          </div>
+        ))}
+      </aside>
+    </div>
+  </div>
+
+  <figure class="r-fig" style="margin-top: clamp(28px,5vh,52px);">
+    <img src="/2026/xdaptive-design.png" width="1672" height="941" alt="Xdaptive 브랜드와 데스크톱 콘셉트 렌더" loading="lazy" />
+    <figcaption class="r-cap">Xdaptive 브랜드와 데스크톱 콘셉트</figcaption>
+  </figure>
+</div>
+
+<script>
+  (function () {
+    const root = document.querySelector('[data-xda]');
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cap]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+        panels.forEach((p) => { p.hidden = p.dataset.panel !== t.dataset.cap; });
+      })
+    );
+  })();
+</script>
+
+<style>
+  .r-xda-panel h4 { font-family: var(--f-display); font-weight: var(--f-display-w, 600); font-size: 19px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .r-xda-line { font-size: 14px; line-height: 1.8; color: color-mix(in srgb, var(--fg) 84%, transparent); margin: 0 0 16px; }
+  .r-xda-none { font-size: 13px; color: var(--muted); margin: 0; }
+  .r-xda-code { margin-top: auto; border: 0; }
+  .r-xda-code .r-code { border: 1px solid var(--line); }
+  .r-xda-code pre { font-size: 11px; }
+  .r-xda-code code { white-space: pre; }
+  .r-captile { display: flex; flex-direction: column; align-items: flex-start; }
+</style>

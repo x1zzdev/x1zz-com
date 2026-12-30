@@ -1,0 +1,66 @@
+---
+// Ch3 — Xazz가 코드를 다루는 순서.
+// 단계 이름과, 실제로 존재하는 산출물만 보여준다. 없는 것은 없다고 둔다.
+const SRC = `type Patient = {
+    patient_id: string,
+    name: string,
+    phone: string,
+    disease: string,
+};
+
+v by_disease = load("patients.csv") :: Patient
+    |> groupBy("disease")
+    |> count("patient_id")
+    |> withDp(epsilon: 1.0, mechanism: laplace, sensitivity: 1.0, seed: 42)
+    |> take(10);`;
+
+const BNF = `/// xazzLang - recursive-descent parser (v0.16, complete implementation)
+///
+/// BNF:
+///   program        = stmt* EOF
+///   stmt           = type_decl | var_stmt
+///   type_decl      = "type" IDENT "=" "{" field_list "}" ";"?
+///   field_list     = (field ("," field)* ","?)?
+///   field          = IDENT ":" type_name
+///   type_name      = "Option" "<" IDENT ">" | IDENT
+///   var_stmt       = "mut"? "v" IDENT "=" pipeline_expr ";"?
+///   pipeline_expr  = (load_expr | var_ref_expr) ("|>" pipeline_op)*
+///   load_expr      = "load" "(" STRING_LIT ")" "::" IDENT`;
+
+const stages = ['Lexer', 'Parser', 'Type Checker', 'Typed IR', 'Lowering', 'Execution'];
+---
+
+<div class="r-chain" role="img" aria-label="Lexer, Parser, Type Checker, Typed IR, Lowering, Execution 순서">
+  {stages.map((s, i) => (
+    <>
+      <span class="r-chain-node">{s}</span>
+      {i < stages.length - 1 && <span class="r-chain-link" aria-hidden="true"></span>}
+    </>
+  ))}
+</div>
+
+<div class="r-artifacts">
+  <figure class="r-fig">
+    <div class="r-code">
+      <div class="r-code-bar"><span class="fname">examples/security/patient_safe.xzz</span></div>
+      <pre><code>{SRC}</code></pre>
+    </div>
+    <figcaption class="r-cap">Xazz 코드 예시</figcaption>
+  </figure>
+  <figure class="r-fig">
+    <div class="r-code">
+      <div class="r-code-bar"><span class="fname">xazz-compiler/src/parser.rs</span></div>
+      <pre><code>{BNF}</code></pre>
+    </div>
+    <figcaption class="r-cap">파서 문법 정의</figcaption>
+  </figure>
+</div>
+
+<style>
+  .r-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .r-chain-node { font-family: var(--f-display); font-weight: var(--f-display-w, 600); font-size: clamp(15px, 1.5vw, 19px); letter-spacing: -0.01em; }
+  .r-chain-node:last-of-type { color: var(--accent); }
+  .r-chain-link { width: 22px; height: 1px; background: var(--line); }
+  .r-artifacts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; align-items: start; }
+  @media (max-width: 760px) { .r-artifacts { grid-template-columns: 1fr; } }
+</style>

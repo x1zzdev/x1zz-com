@@ -1,0 +1,48 @@
+---
+// 임시 비교 페이지 — /2026/opening
+// 표지 배치 세 가지를 한 화면씩 이어 붙여 비교한다. 고르고 나면 지운다.
+import Opening from '../../components/retro2026/Opening.astro';
+const variants = [
+  { v: 'tape', n: 'A', d: '가로 띠 — 제목 위, 기록이 화면을 가로지른다' },
+  { v: 'plate', n: 'B', d: '판 — 오른쪽으로 흘러넘치는 기록, 제목은 왼쪽' },
+  { v: 'scale', n: 'C', d: '눈금 — 오른쪽 가장자리에 세로로 쌓인 기록' },
+];
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>표지 시안 — 2026 회고록</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Noto+Serif+KR:wght@600&display=swap" />
+  </head>
+  <body>
+    <div class="r-body" data-ch="prologue">
+      <div class="r-bg" aria-hidden="true"></div>
+      {variants.map((it) => (
+        <div class="wrap">
+          <p class="tag">{it.n}. {it.d}</p>
+          <Opening variant={it.v} preview />
+        </div>
+      ))}
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  @import '../../styles/retro2026.css';
+  body { margin: 0; }
+  .wrap { position: relative; }
+  .tag {
+    position: absolute; z-index: 5; left: 16px; top: 14px;
+    font-family: var(--f-mono); font-size: 11px; color: var(--muted);
+    letter-spacing: 0.02em; margin: 0;
+  }
+</style>

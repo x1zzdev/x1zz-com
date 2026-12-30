@@ -1,0 +1,112 @@
+---
+// Reusable code switcher. Real code only — the text is copied from the
+// repositories. A small tokenizer colours comments/strings/numbers/keywords.
+interface Example { tab: string; file: string; code: string; }
+interface Props { examples: Example[]; }
+const { examples } = Astro.props;
+---
+
+<div class="r-switch" data-code-switch>
+  <div class="r-switch-tabs" role="tablist" aria-label="예제 코드">
+    {examples.map((ex, i) => (
+      <button
+        class="r-switch-tab"
+        role="tab"
+        type="button"
+        data-tab={i}
+        aria-selected={i === 0 ? 'true' : 'false'}
+      >{ex.tab}</button>
+    ))}
+  </div>
+  {examples.map((ex, i) => (
+    <div class="r-code" data-pane={i} hidden={i !== 0}>
+      <div class="r-code-bar"><span class="fname">{ex.file}</span><span>x1zzLang</span></div>
+      <pre><code data-code>{ex.code}</code></pre>
+    </div>
+  ))}
+</div>
+
+<script>
+  (function () {
+    const roots = document.querySelectorAll('[data-code-switch]');
+    const KW = new Set([
+      'type', 'v', 'mut', 'func', 'let', 'model', 'run', 'load', 'filter', 'groupBy',
+      'sum', 'orderBy', 'chart', 'train', 'fillNull', 'cast', 'withDp', 'take', 'count',
+      'rep', 'in', 'intensity', 'budget', 'pre', 'post', 'ok', 'err', 'if', 'else',
+      'return', 'print', 'sqrt', 'map', 'seq', 'when', 'where', 'as', 'is',
+      '@intent', '@effects', '@requires', '@ensures', '@trusted', '@invariant',
+    ]);
+
+    function esc(s: string) {
+      return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' } as any)[c]);
+    }
+    function span(cls: string, text: string) {
+      return cls ? `<span class="${cls}">${esc(text)}</span>` : esc(text);
+    }
+    function highlight(src: string) {
+      const out: string[] = [];
+      const n = src.length;
+      let i = 0;
+      while (i < n) {
+        const ch = src[i];
+        if (ch === '/' && src[i + 1] === '/') {
+          let j = src.indexOf('\n', i); if (j < 0) j = n;
+          out.push(span('tok-c', src.slice(i, j))); i = j; continue;
+        }
+        if (ch === '#') {
+          let j = src.indexOf('\n', i); if (j < 0) j = n;
+          out.push(span('tok-c', src.slice(i, j))); i = j; continue;
+        }
+        if (ch === '"') {
+          let j = i + 1;
+          while (j < n && src[j] !== '"') { if (src[j] === '\\') j++; j++; }
+          j++;
+          out.push(span('tok-s', src.slice(i, j))); i = j; continue;
+        }
+        if (ch >= '0' && ch <= '9') {
+          let j = i;
+          while (j < n && /[0-9._eE]/.test(src[j])) j++;
+          if (src[j] === '-' || src[j] === '+') { j++; while (j < n && /[0-9]/.test(src[j])) j++; }
+          out.push(span('tok-n', src.slice(i, j))); i = j; continue;
+        }
+        if (/[A-Za-z_@]/.test(ch)) {
+          let j = i;
+          while (j < n && /[A-Za-z0-9_@]/.test(src[j])) j++;
+          const w = src.slice(i, j);
+          const cls = KW.has(w) ? 'tok-k' : (/^[A-Z]/.test(w) ? 'tok-t' : '');
+          out.push(span(cls, w)); i = j; continue;
+        }
+        out.push(esc(ch)); i++;
+      }
+      return out.join('');
+    }
+
+    roots.forEach((root) => {
+      root.querySelectorAll<HTMLElement>('[data-code]').forEach((codeEl) => {
+        codeEl.innerHTML = highlight(codeEl.textContent || '');
+      });
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+      const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-pane]'));
+      tabs.forEach((tab) =>
+        tab.addEventListener('click', () => {
+          const i = tab.dataset.tab;
+          tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+          panes.forEach((p) => { p.hidden = p.dataset.pane !== i; });
+        })
+      );
+    });
+  })();
+</script>
+
+<style>
+  .r-switch-tabs { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-bottom: 0; }
+  .r-switch-tab {
+    font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.04em;
+    color: var(--muted); background: none; border: 0; border-right: 1px solid var(--line);
+    padding: 9px 15px; cursor: pointer; transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .r-switch-tab:hover { color: var(--fg); }
+  .r-switch-tab[aria-selected='true'] { color: var(--fg); background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 0 -2px 0 var(--accent); }
+  .r-switch .r-code[hidden] { display: none; }
+  .r-switch .r-code { border-top: 0; }
+</style>

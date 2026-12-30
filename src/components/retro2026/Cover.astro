@@ -1,0 +1,231 @@
+---
+// Cover — 표지 시안.
+// poster : 인쇄된 트레이스를 배경으로, 활자가 화면 밖으로 잘린다
+// type   : '2026'이라는 글자 자체를 2,150개의 점으로 그린다
+// field  : 형광 단색 바탕에 활자를 녹아웃
+interface Props { variant?: 'poster' | 'type' | 'field'; preview?: boolean; }
+const { variant = 'poster', preview = false } = Astro.props;
+const COMMITS = 2150;
+---
+
+<section class="cover" data-cover={variant} {...(preview ? {} : { id: 'top' })} aria-label="표지">
+  {variant === 'poster' && (
+    <img class="cover-plate" src="/2026/cover-trace.webp" alt="" aria-hidden="true" />
+  )}
+  <canvas class="cover-canvas" data-commits={COMMITS} aria-hidden="true"></canvas>
+
+  <div class="cover-type">
+    <span class="cover-year">2026</span>
+    <span class="cover-name">{['회', '고', '록'].map((c) => <i>{c}</i>)}</span>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const sections = document.querySelectorAll<HTMLElement>('[data-cover]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const FONT = '900 {S}px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+
+    sections.forEach((section) => {
+      const variant = section.dataset.cover!;
+      if (variant === 'poster') return;
+      const canvas = section.querySelector<HTMLCanvasElement>('.cover-canvas');
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) return;
+
+      const TOTAL = Number(canvas.dataset.commits || 2150);
+      let w = 0, h = 0;
+      let marks: { x: number; y: number; t: number }[] = [];
+      let mouse = { x: -999, y: -999 };
+      let start = performance.now();
+      let markSize = 2.4;
+
+      const rnd = (i: number) => {
+        const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      };
+
+      // '2026' 글자 안쪽 픽셀을 뽑아 점을 심는다. 글자가 곧 기록이 된다.
+      function glyphMarks(size: number, cx: number, baseline: number) {
+        const off = document.createElement('canvas');
+        off.width = w; off.height = h;
+        const octx = off.getContext('2d')!;
+        octx.fillStyle = '#fff';
+        octx.font = FONT.replace('{S}', String(size));
+        octx.textAlign = 'center';
+        octx.textBaseline = 'alphabetic';
+        octx.fillText('2026', cx, baseline);
+        const data = octx.getImageData(0, 0, w, h).data;
+
+        const step = Math.max(3, Math.round(size / 46));
+        const cand: { x: number; y: number }[] = [];
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            if (data[(y * w + x) * 4 + 3] > 128) cand.push({ x, y });
+          }
+        }
+        if (!cand.length) { markSize = 3; return [] as typeof marks; }
+        // 글자 면적을 TOTAL개로 나눈 만큼 점을 키운다. 그래야 획이 메워진다.
+        const glyphArea = cand.length * step * step;
+        markSize = Math.min(14, Math.max(2.6, Math.sqrt(glyphArea / TOTAL) * 1.5));
+        // 정확히 TOTAL개를 고르게 뽑는다
+        const out: typeof marks = [];
+        for (let i = 0; i < TOTAL; i++) {
+          const p = cand[Math.floor((i / TOTAL) * cand.length)];
+          out.push({ x: p.x + (rnd(i) - 0.5) * step * 0.5, y: p.y + (rnd(i + 9) - 0.5) * step * 0.5, t: i / TOTAL });
+        }
+        return out;
+      }
+
+      function layout() {
+        const rect = canvas!.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = rect.width; h = rect.height;
+        canvas!.width = Math.floor(w * dpr);
+        canvas!.height = Math.floor(h * dpr);
+        ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (variant === 'type') {
+          const probe = document.createElement('canvas').getContext('2d')!;
+          probe.font = FONT.replace('{S}', '100');
+          const w100 = probe.measureText('2026').width || 240;
+          const size = ((w * 0.965) / w100) * 100;     // 네 자리가 다 읽히는 선
+          const baseline = h * 0.52 + size * 0.35;      // 아래쪽이 조금 잘리게
+          marks = glyphMarks(size, w / 2, baseline);
+        } else {
+          const rows = w < 860 ? 14 : 22;
+          const cols = Math.ceil(TOTAL / rows);
+          const gapX = (w + 40) / cols;
+          const gapY = w < 860 ? 8 : 10;
+          const blockH = rows * gapY;
+          const oy = h * 0.64 - blockH / 2;
+          markSize = 2.6;
+          marks = [];
+          for (let i = 0; i < TOTAL; i++) {
+            marks.push({ x: -20 + (i % cols) * gapX, y: oy + Math.floor(i / cols) * gapY, t: i / TOTAL });
+          }
+        }
+      }
+
+      function draw(now: number) {
+        ctx!.clearRect(0, 0, w, h);
+        const sweep = reduce ? 2 : (now - start) / 1000 / 2.2;
+        const cs = getComputedStyle(document.body);
+        const ink = section.dataset.cover === 'field' ? '#0A0B0D' : (cs.getPropertyValue('--fg').trim() || '#E8EBEF');
+        const accent = cs.getPropertyValue('--accent').trim() || '#00FFA3';
+        const markColor = section.dataset.cover === 'field' ? '#0A0B0D' : accent;
+
+        for (const m of marks) {
+          const appear = Math.min(1, Math.max(0, (sweep - m.t * 0.75) / 0.25));
+          if (appear <= 0) continue;
+          const dist = Math.hypot(m.x - mouse.x, m.y - mouse.y);
+          const near = dist < 120 ? 1 - dist / 120 : 0;
+          ctx!.fillStyle = near > 0.03 ? ink : markColor;
+          ctx!.globalAlpha = (0.72 + near * 0.28) * appear;
+          ctx!.fillRect(m.x - markSize / 2, m.y - markSize / 2, markSize, markSize);
+        }
+        ctx!.globalAlpha = 1;
+      }
+
+      let raf = 0;
+      function loop(now: number) {
+        draw(now);
+        const done = (now - start) / 1000 > 3.2;
+        if (!done || mouse.x > -100) raf = requestAnimationFrame(loop);
+        else raf = 0;
+      }
+      function kick() { start = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }
+
+      const boot = () => { layout(); kick(); };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
+
+      let rt = 0;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = window.setTimeout(() => { layout(); kick(); }, 150);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas!.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+      canvas.addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999; });
+    });
+  })();
+</script>
+
+<style>
+  .cover {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .cover-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cover-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .cover-type { position: absolute; inset: 0; z-index: 3; }
+  .cover-year {
+    font-family: var(--f-text); font-weight: 900; letter-spacing: -0.06em; line-height: 0.78;
+    color: var(--fg);
+  }
+  .cover-name {
+    display: inline-flex; flex-direction: row;
+    font-family: var(--f-text); font-weight: 700; letter-spacing: -0.03em;
+    color: var(--fg);
+  }
+  .cover-name i { font-style: normal; }
+
+  /* ── poster ───────────────────────────────────────────────── */
+  .cover[data-cover='poster']::after {
+    content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: clamp(20px, 4.6vh, 46px);
+    height: 7px; pointer-events: none;
+    background-image: repeating-linear-gradient(90deg,
+      rgba(242,244,248,0.5) 0 1px, transparent 1px 24px);
+    border-top: 1px solid rgba(242,244,248,0.28);
+    border-bottom: 1px solid rgba(242,244,248,0.14);
+  }
+  .cover[data-cover='poster'] { background: #06070A; }
+  .cover[data-cover='poster'] .cover-plate { opacity: 0.85; }
+  .cover[data-cover='poster'] .cover-year {
+    position: absolute; left: -0.035em; bottom: -0.11em;
+    font-size: clamp(150px, 31vw, 470px);
+    color: #F2F4F8;
+    mix-blend-mode: screen;
+  }
+  .cover[data-cover='poster'] .cover-name {
+    position: absolute; right: var(--gut); top: clamp(30px, 8vh, 96px);
+    font-size: clamp(30px, 4vw, 62px);
+    flex-direction: column; align-items: center;
+    line-height: 1.16; letter-spacing: 0;
+    color: #F2F4F8;
+  }
+
+  /* ── type ─────────────────────────────────────────────────── */
+  .cover[data-cover='type'] { background: #08090B; }
+  .cover[data-cover='type'] .cover-name {
+    position: absolute; left: var(--gut); bottom: clamp(28px, 7vh, 76px);
+    font-size: clamp(24px, 3vw, 44px);
+  }
+
+  /* ── field ────────────────────────────────────────────────── */
+  .cover[data-cover='field'] { background: #00FFA3; }
+  .cover[data-cover='field'] .cover-year {
+    position: absolute; left: 50%; top: -0.05em; transform: translateX(-50%);
+    font-size: clamp(120px, 27vw, 400px);
+    white-space: nowrap;
+    color: #0A0B0D;
+  }
+  .cover[data-cover='field'] .cover-name {
+    position: absolute; left: var(--gut); bottom: clamp(28px, 7vh, 76px);
+    font-size: clamp(24px, 3vw, 44px);
+    color: #0A0B0D;
+  }
+
+  @media (max-width: 860px) {
+    .cover[data-cover='poster'] .cover-year { font-size: clamp(110px, 30vw, 220px); bottom: -0.14em; }
+    .cover[data-cover='field'] .cover-year { font-size: clamp(120px, 32vw, 240px); }
+    .cover[data-cover='type'] { min-height: 88svh; }
+  }
+</style>

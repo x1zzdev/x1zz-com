@@ -1,23 +1,25 @@
 ---
+// 목차 — 표지 다음에 오는 색인. 길게 늘어놓지 않는다.
+// 짧은 라벨만 작은 격자로 깔아, 읽는 흐름을 잡고 곧바로 본문으로 넘어가게 한다.
 const items = [
-  { id: 'prologue', num: '', label: '프롤로그. 처음으로 방향을 결정하다' },
-  { id: '1', num: '1.', label: 'A Name of My Own' },
-  { id: '2', num: '2.', label: '처음으로 나만의 언어를 만들다' },
-  { id: '3', num: '3.', label: 'Xazz. 아이디어를 시스템으로' },
-  { id: '4', num: '4.', label: '혼자 만드는 사람에서 함께 만드는 사람으로' },
-  { id: '5', num: '5.', label: 'Xz와 그 주변의 실험들' },
-  { id: '6', num: '6.', label: '연산의 비용을 생각하다' },
-  { id: '7', num: '7.', label: 'Xdaptive. 경험하지 않았기에 시작할 수 있었던 도전' },
-  { id: '8', num: '8.', label: '내가 믿게 된 것들' },
-  { id: '9', num: '9.', label: '내가 원한다는 것' },
-  { id: '10', num: '10.', label: '내가 만들고 싶은 세계' },
-  { id: '11', num: '11.', label: '내가 만든 세계 밖에서' },
-  { id: '12', num: '12.', label: '아직 만들고 싶은 것이 많다' },
-  { id: 'epilogue', num: '', label: '에필로그. 현재는 미래를 원하고, 미래는 현재를 원한다.' },
+  { id: 'prologue', num: '',     label: '프롤로그' },
+  { id: '1',        num: '1.',   label: '나만의 이름' },
+  { id: '2',        num: '2.',   label: '나만의 언어' },
+  { id: '3',        num: '3.',   label: 'Xazz' },
+  { id: '4',        num: '4.',   label: '함께 만드는 사람' },
+  { id: '5',        num: '5.',   label: 'Xz와 그 주변' },
+  { id: '6',        num: '6.',   label: '연산의 비용' },
+  { id: '7',        num: '7.',   label: 'Xdaptive' },
+  { id: '8',        num: '8.',   label: '믿게 된 것들' },
+  { id: '9',        num: '9.',   label: '원한다는 것' },
+  { id: '10',       num: '10.',  label: '만들고 싶은 세계' },
+  { id: '11',       num: '11.',  label: '유폐' },
+  { id: '12',       num: '12.',  label: '아직 만들고 싶은 것' },
+  { id: 'epilogue', num: '',     label: '에필로그' },
 ];
 ---
 
-<section class="r-chapter" id="ch-contents" data-ch="prologue" data-toc-label="목차">
+<section class="r-chapter r-contents" id="ch-contents" data-ch="prologue" data-toc-label="목차">
   <div class="r-inner">
     <h2 class="r-sr">목차</h2>
     <ol class="r-toc-page">
@@ -34,31 +36,45 @@ const items = [
 </section>
 
 <style>
-  .r-toc-page { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  /* 표지 바로 뒤. 큰 여백과 큰 활자를 버리고 색인처럼 낮춘다. */
+  .r-contents { padding-top: clamp(48px, 8vh, 96px); padding-bottom: clamp(48px, 8vh, 96px); }
+
+  .r-toc-page {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    column-gap: clamp(24px, 4vw, 56px);
+    border-top: 1px solid var(--line);
+  }
   .r-toc-page li { border-bottom: 1px solid var(--line); }
   .r-toc-page-item {
     display: grid;
-    grid-template-columns: 56px 1fr;
+    grid-template-columns: 32px 1fr;
     align-items: baseline;
-    gap: 18px;
-    padding: clamp(14px, 2.4vh, 24px) 2px;
-    color: var(--fg);
-  }
-  .r-toc-page-num {
-    font-family: var(--f-display);
-    font-size: clamp(13px, 1.1vw, 15px);
-    font-weight: var(--f-display-w, 600);
+    gap: 12px;
+    padding: 11px 2px;
     color: var(--muted);
+    transition: color 0.2s var(--ease);
+  }
+  .r-toc-page-item:hover { color: var(--fg); }
+  .r-toc-page-num {
+    font-family: var(--f-text);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    color: color-mix(in srgb, var(--muted) 88%, transparent);
   }
   .r-toc-page-label {
-    font-family: var(--f-display);
-    font-weight: var(--f-display-w, 600);
-    font-size: clamp(19px, 2.4vw, 30px);
-    letter-spacing: -0.02em;
-    line-height: 1.32;
+    font-family: var(--f-text);
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
   }
   .r-toc-page-item:hover .r-toc-page-num { color: var(--accent); }
+
   @media (max-width: 640px) {
-    .r-toc-page-item { grid-template-columns: 36px 1fr; gap: 12px; }
+    .r-toc-page { grid-template-columns: 1fr; }
+    .r-toc-page-item { grid-template-columns: 28px 1fr; gap: 10px; padding: 10px 2px; }
   }
 </style>

@@ -17,20 +17,20 @@ const ogImage = site + '/og-main.png';
 
 // 목차 — 원고의 장 순서 그대로. 번호는 1. 2. 3. 형식만 사용한다.
 const toc = [
-  { id: 'prologue', num: '',     label: '프롤로그. 처음으로 방향을 결정하다' },
-  { id: '1',        num: '1.',   label: 'A Name of My Own' },
-  { id: '2',        num: '2.',   label: '처음으로 나만의 언어를 만들다' },
-  { id: '3',        num: '3.',   label: 'Xazz. 아이디어를 시스템으로' },
-  { id: '4',        num: '4.',   label: '혼자 만드는 사람에서 함께 만드는 사람으로' },
-  { id: '5',        num: '5.',   label: 'Xz와 그 주변의 실험들' },
-  { id: '6',        num: '6.',   label: '연산의 비용을 생각하다' },
-  { id: '7',        num: '7.',   label: 'Xdaptive. 경험하지 않았기에 시작할 수 있었던 도전' },
-  { id: '8',        num: '8.',   label: '내가 믿게 된 것들' },
-  { id: '9',        num: '9.',   label: '내가 원한다는 것' },
-  { id: '10',       num: '10.',  label: '내가 만들고 싶은 세계' },
-  { id: '11',       num: '11.',  label: '내가 만든 세계 밖에서' },
-  { id: '12',       num: '12.',  label: '아직 만들고 싶은 것이 많다' },
-  { id: 'epilogue', num: '',     label: '에필로그. 현재는 미래를 원하고, 미래는 현재를 원한다.' },
+  { id: 'prologue', num: '',     label: '프롤로그. 처음으로 방향을 결정하다',              short: '프롤로그' },
+  { id: '1',        num: '1.',   label: 'A Name of My Own',                                 short: '나만의 이름' },
+  { id: '2',        num: '2.',   label: '처음으로 나만의 언어를 만들다',                    short: '나만의 언어' },
+  { id: '3',        num: '3.',   label: 'Xazz. 아이디어를 시스템으로',                      short: 'Xazz' },
+  { id: '4',        num: '4.',   label: '혼자 만드는 사람에서 함께 만드는 사람으로',        short: '함께 만드는 사람' },
+  { id: '5',        num: '5.',   label: 'Xz와 그 주변의 실험들',                            short: 'Xz와 그 주변' },
+  { id: '6',        num: '6.',   label: '연산의 비용을 생각하다',                           short: '연산의 비용' },
+  { id: '7',        num: '7.',   label: 'Xdaptive. 경험하지 않았기에 시작할 수 있었던 도전', short: 'Xdaptive' },
+  { id: '8',        num: '8.',   label: '내가 믿게 된 것들',                                short: '믿게 된 것들' },
+  { id: '9',        num: '9.',   label: '내가 원한다는 것',                                 short: '원한다는 것' },
+  { id: '10',       num: '10.',  label: '내가 만들고 싶은 세계',                            short: '만들고 싶은 세계' },
+  { id: '11',       num: '11.',  label: '내가 만든 세계 밖에서',                            short: '유폐' },
+  { id: '12',       num: '12.',  label: '아직 만들고 싶은 것이 많다',                       short: '아직 만들고 싶은 것' },
+  { id: 'epilogue', num: '',     label: '에필로그. 현재는 미래를 원하고, 미래는 현재를 원한다.', short: '에필로그' },
 ];
 ---
 
@@ -87,31 +87,33 @@ const toc = [
       {toc.map((t) => (
         <a class="r-toc-item" href={`#ch-${t.id}`} data-toc={t.id}>
           <span class="r-toc-num">{t.num || '·'}</span>
-          <span class="r-toc-label">{t.label}</span>
+          <span class="r-toc-label">{t.short || t.label}</span>
         </a>
       ))}
     </nav>
 
-    <button class="r-toc-btn" id="r-toc-btn" aria-expanded="false" aria-controls="r-sheet">
-      <span class="dot"></span><span id="r-toc-cur">목차</span>
+    <main class="r-shell">
+      <slot />
+    </main>
+
+    <button class="r-toc-btn" id="r-toc-btn" type="button" aria-expanded="false" aria-controls="r-sheet" aria-label="목차 열기">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M3 5.5h14M3 10h14M3 14.5h9" />
+      </svg>
     </button>
 
     <div class="r-sheet" id="r-sheet" role="dialog" aria-modal="true" aria-label="목차">
       <div class="r-sheet-head">
         <div class="r-rail-head" style="margin:0">목차</div>
-        <button class="r-toc-btn" id="r-sheet-close" style="position:static;display:inline-flex">닫기 ✕</button>
+        <button class="r-sheet-close" id="r-sheet-close" type="button">닫기</button>
       </div>
       {toc.map((t) => (
         <a class="r-toc-item" href={`#ch-${t.id}`} data-toc={t.id}>
           <span class="r-toc-num">{t.num || '·'}</span>
-          <span class="r-toc-label">{t.label}</span>
+          <span class="r-toc-label">{t.short || t.label}</span>
         </a>
       ))}
     </div>
-
-    <main class="r-shell">
-      <slot />
-    </main>
 
     <script>
       // ── chapter theme switching + progress + toc ──────────────────────────
@@ -119,7 +121,6 @@ const toc = [
       const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-ch]'));
       const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc]'));
       const fill = document.getElementById('r-prog-fill');
-      const cur = document.getElementById('r-toc-cur');
       const rail = document.getElementById('r-rail');
 
       let ticking = false;
@@ -139,8 +140,6 @@ const toc = [
           if (lastCh !== ch) {
             lastCh = ch;
             body.dataset.ch = ch;
-            const label = active.dataset.tocLabel || '';
-            if (cur) cur.textContent = label;
             for (const a of tocLinks) {
               a.setAttribute('aria-current', a.dataset.toc === ch ? 'true' : 'false');
             }
@@ -190,6 +189,7 @@ const toc = [
       }
 
       // ── mobile contents sheet ────────────────────────────────────────────
+      // 장 이름은 띄우지 않는다. 필요할 때만 아이콘을 눌러 연다.
       const sheet = document.getElementById('r-sheet');
       const openBtn = document.getElementById('r-toc-btn');
       const closeBtn = document.getElementById('r-sheet-close');
@@ -198,6 +198,8 @@ const toc = [
         sheet.classList.toggle('open', open);
         openBtn?.setAttribute('aria-expanded', String(open));
         document.body.style.overflow = open ? 'hidden' : '';
+        if (open) closeBtn?.focus();
+        else openBtn?.focus();
       }
       openBtn?.addEventListener('click', () => setSheet(true));
       closeBtn?.addEventListener('click', () => setSheet(false));
@@ -205,7 +207,7 @@ const toc = [
         if ((e.target as HTMLElement).closest('a')) setSheet(false);
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') setSheet(false);
+        if (e.key === 'Escape' && sheet?.classList.contains('open')) setSheet(false);
       });
     </script>
     <slot name="scripts" />

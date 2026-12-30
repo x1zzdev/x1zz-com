@@ -125,14 +125,14 @@
   overflow-y: auto;
   border-right: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   background: var(--bg);
-  transition: background-color 1.15s var(--ease-theme), border-color 1.15s var(--ease-theme);
+  transition: background-color 1.4s var(--ease-theme), border-color 1.4s var(--ease-theme);
   scrollbar-width: none;
 }
 .r-rail::-webkit-scrollbar { display: none; }
 
 .r-rail-head {
   font-family: var(--f-text);
-  font-size: 12px;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
   color: var(--muted);
   margin-bottom: 18px;
@@ -143,8 +143,8 @@
   grid-template-columns: 26px 1fr;
   gap: 10px;
   align-items: baseline;
-  padding: 5px 0;
-  font-size: 12.5px;
+  padding: 7px 0;
+  font-size: 13px;
   line-height: 1.4;
   color: var(--muted);
   border: 0;
@@ -158,14 +158,15 @@
 .r-toc-num {
   font-family: var(--f-text);
   font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  font-size: 12px;
+  /* 70%로 죽였더니 작은 글자 기준(4.5:1)을 못 넘겼다. 이제 넘는다. */
+  color: color-mix(in srgb, var(--muted) 96%, transparent);
   transition: color 0.25s var(--ease);
 }
 .r-toc-item[aria-current="true"] { color: var(--fg); }
 .r-toc-item[aria-current="true"] .r-toc-num { color: var(--accent); }
 .r-toc-item[aria-current="true"] .r-toc-label { font-weight: 600; }
-.r-toc-label { overflow: hidden; text-overflow: ellipsis; }
+.r-toc-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* progress: a vertical hairline that fills with reading */
 .r-prog {
@@ -176,23 +177,26 @@
 .r-prog-fill {
   width: 100%; height: 0%;
   background: var(--accent);
-  transition: background-color 1.15s var(--ease-theme);
+  transition: background-color 1.4s var(--ease-theme);
 }
 
-/* mobile contents */
+/* mobile contents — 장 이름을 띄우지 않는다. 아이콘 하나만, 읽는 화면 구석에 낮게. */
 .r-toc-btn {
   position: fixed; z-index: 50;
-  right: 16px; bottom: 16px;
+  right: 14px; bottom: 14px;
   display: none;
-  align-items: center; gap: 8px;
-  padding: 10px 14px;
-  font-family: var(--f-text); font-size: 12.5px;
+  align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
   color: var(--fg);
-  border: 1px solid var(--line);
-  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(6px);
   cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s var(--ease), background-color 1.4s var(--ease-theme), border-color 1.4s var(--ease-theme);
 }
-.r-toc-btn .dot { width: 6px; height: 6px; background: var(--accent); }
+.r-toc-btn:hover, .r-toc-btn:focus-visible { opacity: 1; }
+.r-toc-btn svg { display: block; }
 
 .r-sheet {
   position: fixed; inset: 0; z-index: 60;
@@ -201,30 +205,37 @@
   flex-direction: column;
   padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
   overflow-y: auto;
+  transition: background-color 1.4s var(--ease-theme);
 }
 .r-sheet.open { display: flex; }
-.r-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-.r-sheet .r-toc-item { font-size: 15px; padding: 9px 0; grid-template-columns: 34px 1fr; }
+.r-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.r-sheet-close {
+  font-family: var(--f-text); font-size: 13px;
+  color: var(--fg); border: 1px solid var(--line); background: none;
+  min-height: 40px; padding: 8px 14px; cursor: pointer;
+}
+.r-sheet .r-toc-item { font-size: 15px; padding: 12px 0; min-height: 44px; grid-template-columns: 34px 1fr; }
 
 /* ── Typographic primitives ──────────────────────────────────────────────── */
 .r-num {
   font-family: var(--f-display);
   font-weight: var(--f-display-w, 600);
-  font-size: clamp(30px, 4.4vw, 54px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--fg) 26%, transparent);
+  font-size: clamp(42px, 5.6vw, 78px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  /* 장식처럼 보이지만 실제 텍스트다. 큰 글자 기준(3:1)을 넘긴다. */
+  color: color-mix(in srgb, var(--fg) 48%, transparent);
 }
 
 .r-title {
   font-family: var(--f-display);
   font-weight: var(--f-display-w, 600);
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-  font-size: clamp(28px, 4.2vw, 54px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-size: clamp(23px, 2.9vw, 38px);
   margin: 0;
 }
-.r-title--wide { font-size: clamp(34px, 6.4vw, 88px); line-height: 1.06; letter-spacing: -0.035em; }
+.r-title--wide { font-size: clamp(27px, 3.9vw, 52px); line-height: 1.12; letter-spacing: -0.03em; }
 
 .r-lead { font-family: var(--f-text); font-size: clamp(16px, 1.5vw, 19px); line-height: 1.85; color: var(--fg); }
 .r-body-text { font-family: var(--f-text); font-size: 16.5px; line-height: 1.92; color: color-mix(in srgb, var(--fg) 88%, transparent); }

@@ -23,6 +23,8 @@
 
   --f-serif: var(--f-display);
   --f-sans: var(--f-text);
+  /* 시. 고운바탕 — 연필로 쓴 듯한 부드러운 바탕체. */
+  --f-poem: 'Gowun Batang', 'Noto Serif KR', Georgia, serif;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-theme: cubic-bezier(0.45, 0, 0.25, 1);
@@ -433,24 +435,7 @@
 }
 
 /* ═══ CH11 유폐 ═══════════════════════════════════════════════════════════ */
-.r-cage { position: relative; background: #0E1110; overflow: hidden; }
-.r-cage canvas { display: block; width: 100%; height: min(88vh, 760px); }
-.r-poem {
-  position: absolute; inset: 0; z-index: 3;
-  display: flex; align-items: center; justify-content: center;
-  padding: 40px var(--gut); text-align: center; pointer-events: none;
-}
-.r-poem-lines { display: grid; gap: clamp(10px, 2.4vh, 26px); max-width: 640px; }
-.r-poem-lines p {
-  font-family: var(--f-display); font-size: clamp(17px, 2.3vw, 27px); line-height: 1.6;
-  color: #DDE3DD; margin: 0; opacity: 0.14;
-  transition: opacity 0.9s var(--ease), color 0.9s var(--ease);
-}
-.r-poem-lines p.on { opacity: 1; }
-.r-poem-lines p.last.on { color: #fff; }
-.r-poem-title { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.4em; color: var(--muted); margin-bottom: 26px; text-transform: uppercase; }
-.r-still { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 80px var(--gut); }
-.r-still .word { font-family: var(--f-display); font-size: clamp(22px, 4vw, 44px); color: var(--muted); letter-spacing: -0.01em; }
+/* 배경·시 스타일은 CagePoem.astro 안에서만 정의한다. */
 
 /* ═══ CH8 paper / CH9 desire ══════════════════════════════════════════════ */
 .r-belief { display: grid; gap: 0; }

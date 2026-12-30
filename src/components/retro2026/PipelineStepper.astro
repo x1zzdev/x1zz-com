@@ -43,14 +43,14 @@ const stages = ['Lexer', 'Parser', 'Type Checker', 'Typed IR', 'Lowering', 'Exec
   <figure class="r-fig">
     <div class="r-code">
       <div class="r-code-bar"><span class="fname">examples/security/patient_safe.xzz</span></div>
-      <pre><code>{SRC}</code></pre>
+      <pre><code>{SRC.split('\n').map((line) => <span class="cl">{line}</span>)}</code></pre>
     </div>
     <figcaption class="r-cap">Xazz 코드 예시</figcaption>
   </figure>
   <figure class="r-fig">
     <div class="r-code">
       <div class="r-code-bar"><span class="fname">xazz-compiler/src/parser.rs</span></div>
-      <pre><code>{BNF}</code></pre>
+      <pre><code>{BNF.split('\n').map((line) => <span class="cl">{line}</span>)}</code></pre>
     </div>
     <figcaption class="r-cap">파서 문법 정의</figcaption>
   </figure>

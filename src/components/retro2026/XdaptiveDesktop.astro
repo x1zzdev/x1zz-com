@@ -73,7 +73,7 @@ const caps = [
               <figure class="r-fig r-xda-code">
                 <div class="r-code">
                   <div class="r-code-bar"><span class="fname">{c.file}</span></div>
-                  <pre><code>{c.code}</code></pre>
+                  <pre><code>{c.code.split('\n').map((line) => <span class="cl">{line}</span>)}</code></pre>
                 </div>
                 <figcaption class="r-cap">{c.cap}</figcaption>
               </figure>
@@ -113,7 +113,7 @@ const caps = [
   .r-xda-none { font-size: 13px; color: var(--muted); margin: 0; }
   .r-xda-code { margin-top: auto; border: 0; }
   .r-xda-code .r-code { border: 1px solid var(--line); }
-  .r-xda-code pre { font-size: 11px; }
-  .r-xda-code code { white-space: pre; }
+  .r-xda-code pre { font-size: 12.5px; }
+  
   .r-captile { display: flex; flex-direction: column; align-items: flex-start; }
 </style>

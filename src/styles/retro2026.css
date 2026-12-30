@@ -298,17 +298,26 @@
   background: color-mix(in srgb, #05070A 88%, var(--bg));
   border: 1px solid var(--line);
   font-family: var(--f-mono);
-  font-size: 12.8px; line-height: 1.75;
+  font-size: 13px; line-height: 1.75;
   overflow-x: auto;
 }
 .r-code-bar {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px; border-bottom: 1px solid var(--line);
-  font-size: 11px; color: var(--muted); letter-spacing: 0.04em;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 3px 10px;
+  padding: 9px 12px; border-bottom: 1px solid var(--line);
+  font-size: 12px; color: var(--muted); letter-spacing: 0.04em;
 }
-.r-code-bar .fname { color: var(--fg); }
-.r-code pre { margin: 0; padding: 14px 16px; }
-.r-code code { white-space: pre; }
+.r-code-bar .fname { color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
+.r-code pre { margin: 0; padding: 14px 16px; white-space: normal; }
+.r-code code { display: block; white-space: normal; }
+/* 줄 하나가 한 블록. 넘치면 접히고, 이어지는 줄은 들여써서 어디서 접혔는지 보인다. */
+.r-code .cl {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 2.2em;
+  text-indent: -2.2em;
+  min-height: 1.75em;
+}
 .tok-k { color: #C792EA; }   /* keyword */
 .tok-t { color: #7FDBFF; }   /* type */
 .tok-s { color: #C3E88D; }   /* string */

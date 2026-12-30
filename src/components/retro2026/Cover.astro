@@ -1,81 +1,68 @@
 ---
-// Cover — 표지 시안.
-// poster : 인쇄된 트레이스를 배경으로, 활자가 화면 밖으로 잘린다
-// type   : '2026'이라는 글자 자체를 2,150개의 점으로 그린다
-// field  : 형광 단색 바탕에 활자를 녹아웃
-interface Props { variant?: 'poster' | 'type' | 'field'; preview?: boolean; }
-const { variant = 'poster', preview = false } = Astro.props;
-const COMMITS = 2150;
+// Cover — 표지.
+// 실제 저장소의 커밋 기록(2026-04-04 ~ 12-30, 29개 저장소, 로컬 기록)을 그대로 그린다.
+// 지진계 드럼 기록처럼 한 해를 가로줄로 쌓는다. 왼쪽에서 오른쪽으로, 위에서 아래로 읽는다.
+//   record : 달마다 한 줄씩 쌓은 기록지
+//   line   : 끊기지 않고 이어지는 한 해
+//   quiet  : 기록은 아래 한 줄만, 나머지는 여백
+interface Props { variant?: 'record' | 'line' | 'quiet'; preview?: boolean; }
+const { variant = 'record', preview = false } = Astro.props;
+
+// 2026년, 달별 일일 커밋 수 (실제 git 기록)
+const YEAR: [string, number[]][] = [
+  ['01', [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  ['02', [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  ['03', [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],
+  ['04', [0,0,0,1,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0]],
+  ['05', [0,0,0,0,0,2,4,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,1,0,2,0]],
+  ['06', [0,1,0,0,1,5,0,0,0,0,0,0,0,3,6,0,8,0,0,0,7,0,0,0,0,0,0,0,0,0]],
+  ['07', [0,0,0,0,0,0,1,5,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0]],
+  ['08', [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,1,0,10,34,71,35,0,47]],
+  ['09', [60,0,9,16,0,18,10,23,45,32,27,0,0,18,22,56,0,33,5,1,14,71,136,39,49,22,1,51,3,8]],
+  ['10', [77,3,0,0,12,25,25,7,17,0,0,0,2,5,0,0,0,0,8,1,15,13,17,0,9,0,0,7,0,9,0]],
+  ['11', [0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,1,0,0,11,0,0,64,0,68,34,1,0,0,0]],
+  ['12', [0,0,71,151,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23,0,0,0,0,71,52,52,0]],
+];
+const ALL = YEAR.flatMap(([, v]) => v);
+const PEAK = Math.max(...ALL);
+const LABEL = '2026.04 – 2026.12';
 ---
 
 <section class="cover" data-cover={variant} {...(preview ? {} : { id: 'top' })} aria-label="표지">
-  {variant === 'poster' && (
-    <img class="cover-plate" src="/2026/cover-trace.webp" alt="" aria-hidden="true" />
-  )}
-  <canvas class="cover-canvas" data-commits={COMMITS} aria-hidden="true"></canvas>
-
-  <div class="cover-type">
-    <span class="cover-year">2026</span>
-    <span class="cover-name">{['회', '고', '록'].map((c) => <i>{c}</i>)}</span>
-  </div>
+  <canvas class="cover-canvas" aria-hidden="true"></canvas>
+  <header class="cover-head">
+    <h1 class="cover-title">2026 회고록</h1>
+    <p class="cover-note" aria-hidden="true">{LABEL}</p>
+  </header>
 </section>
+
+<script type="application/json" data-year set:html={JSON.stringify({ months: YEAR, peak: PEAK })}></script>
 
 <script>
   (function () {
     const sections = document.querySelectorAll<HTMLElement>('[data-cover]');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const FONT = '900 {S}px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+    const DATA = JSON.parse(document.querySelector('script[data-year]')?.textContent || '{}');
+    const MONTHS: [string, number[]][] = DATA.months || [];
+    // 진폭은 로그 눈금. 계기 기록이 원래 그렇고, 적은 날도 보인다.
+    const nrm = (v: number) => Math.log(1 + v) / Math.log(1 + (DATA.peak || 1));
 
     sections.forEach((section) => {
-      const variant = section.dataset.cover!;
-      if (variant === 'poster') return;
+      const variant = section.dataset.cover || 'record';
       const canvas = section.querySelector<HTMLCanvasElement>('.cover-canvas');
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx) return;
 
-      const TOTAL = Number(canvas.dataset.commits || 2150);
       let w = 0, h = 0;
-      let marks: { x: number; y: number; t: number }[] = [];
-      let mouse = { x: -999, y: -999 };
       let start = performance.now();
-      let markSize = 2.4;
+      let mouse = { x: -999, y: -999 };
+      let bands: { baseY: number; pts: { x: number; y: number }[] }[] = [];
+      let peakMark: { x: number; y: number; v: number; label: string } | null = null;
 
-      const rnd = (i: number) => {
-        const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-        return x - Math.floor(x);
+      const pad = () => {
+        const narrow = w < 900;
+        return { narrow, padL: narrow ? 34 : 62, padR: narrow ? 18 : 48 };
       };
-
-      // '2026' 글자 안쪽 픽셀을 뽑아 점을 심는다. 글자가 곧 기록이 된다.
-      function glyphMarks(size: number, cx: number, baseline: number) {
-        const off = document.createElement('canvas');
-        off.width = w; off.height = h;
-        const octx = off.getContext('2d')!;
-        octx.fillStyle = '#fff';
-        octx.font = FONT.replace('{S}', String(size));
-        octx.textAlign = 'center';
-        octx.textBaseline = 'alphabetic';
-        octx.fillText('2026', cx, baseline);
-        const data = octx.getImageData(0, 0, w, h).data;
-
-        const step = Math.max(3, Math.round(size / 46));
-        const cand: { x: number; y: number }[] = [];
-        for (let y = 0; y < h; y += step) {
-          for (let x = 0; x < w; x += step) {
-            if (data[(y * w + x) * 4 + 3] > 128) cand.push({ x, y });
-          }
-        }
-        if (!cand.length) { markSize = 3; return [] as typeof marks; }
-        // 글자 면적을 TOTAL개로 나눈 만큼 점을 키운다. 그래야 획이 메워진다.
-        const glyphArea = cand.length * step * step;
-        markSize = Math.min(14, Math.max(2.6, Math.sqrt(glyphArea / TOTAL) * 1.5));
-        // 정확히 TOTAL개를 고르게 뽑는다
-        const out: typeof marks = [];
-        for (let i = 0; i < TOTAL; i++) {
-          const p = cand[Math.floor((i / TOTAL) * cand.length)];
-          out.push({ x: p.x + (rnd(i) - 0.5) * step * 0.5, y: p.y + (rnd(i + 9) - 0.5) * step * 0.5, t: i / TOTAL });
-        }
-        return out;
-      }
 
       function layout() {
         const rect = canvas!.getBoundingClientRect();
@@ -85,69 +72,176 @@ const COMMITS = 2150;
         canvas!.height = Math.floor(h * dpr);
         ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        if (variant === 'type') {
-          const probe = document.createElement('canvas').getContext('2d')!;
-          probe.font = FONT.replace('{S}', '100');
-          const w100 = probe.measureText('2026').width || 240;
-          const size = ((w * 0.965) / w100) * 100;     // 네 자리가 다 읽히는 선
-          const baseline = h * 0.52 + size * 0.35;      // 아래쪽이 조금 잘리게
-          marks = glyphMarks(size, w / 2, baseline);
-        } else {
-          const rows = w < 860 ? 14 : 22;
-          const cols = Math.ceil(TOTAL / rows);
-          const gapX = (w + 40) / cols;
-          const gapY = w < 860 ? 8 : 10;
-          const blockH = rows * gapY;
-          const oy = h * 0.64 - blockH / 2;
-          markSize = 2.6;
-          marks = [];
-          for (let i = 0; i < TOTAL; i++) {
-            marks.push({ x: -20 + (i % cols) * gapX, y: oy + Math.floor(i / cols) * gapY, t: i / TOTAL });
-          }
+        const { narrow, padL, padR } = pad();
+        const plotW = w - padL - padR;
+        bands = []; peakMark = null;
+
+        if (variant === 'quiet') {
+          // 바닥에 얇게 깔린 기록
+          const baseY = h - (narrow ? 64 : 92);
+          const amp = h * 0.095;
+          const days = MONTHS.flatMap(([, v]) => v);
+          const pts = days.map((v, i) => ({ x: padL + (i / (days.length - 1)) * plotW, y: baseY - nrm(v) * amp }));
+          bands.push({ baseY, pts });
+          return;
         }
+
+        if (variant === 'line') {
+          // 한 해 전체를 한 줄로 압축한다
+          const baseY = h * 0.56;
+          const amp = h * 0.3;
+          const days = MONTHS.flatMap(([, v]) => v);
+          const pts = days.map((v, i) => ({ x: padL + (i / (days.length - 1)) * plotW, y: baseY - nrm(v) * amp }));
+          bands.push({ baseY, pts });
+          const mx = Math.max(...days);
+          const di = days.indexOf(mx);
+          peakMark = { x: padL + (di / (days.length - 1)) * plotW, y: baseY - nrm(mx) * amp, v: mx, label: '12.04' };
+          return;
+        }
+
+        const top = variant === 'record' ? (narrow ? 104 : 152) : (narrow ? 86 : 116);
+        const bottom = narrow ? 44 : 68;
+        const rows = 12;
+        const rowH = (h - top - bottom) / rows;
+
+        if (variant === 'line') {
+          // 끊기지 않는 한 줄. 오른쪽 끝에서 다음 줄로 이어진다.
+          const days = MONTHS.flatMap(([, v]) => v);
+          const perRow = Math.ceil(days.length / rows);
+          for (let r = 0; r < rows; r++) {
+            const baseY = top + (r + 1) * rowH - rowH * 0.16;
+            const pts: { x: number; y: number }[] = [];
+            for (let c = 0; c < perRow; c++) {
+              const i = r * perRow + c;
+              if (i >= days.length) break;
+              pts.push({ x: padL + (c / (perRow - 1)) * plotW, y: baseY - nrm(days[i]) * rowH * 0.82 });
+            }
+            if (pts.length) bands.push({ baseY, pts });
+          }
+          return;
+        }
+
+        MONTHS.forEach(([, days], mi) => {
+          const baseY = top + (mi + 1) * rowH - rowH * 0.16;
+          const amp = rowH * 0.8;
+          const pts = days.map((v, di) => ({ x: padL + (di / (days.length - 1)) * plotW, y: baseY - nrm(v) * amp }));
+          bands.push({ baseY, pts });
+          const mx = Math.max(...days);
+          if (mx >= 60 && (!peakMark || mx > peakMark.v)) {
+            const di = days.indexOf(mx);
+            peakMark = { x: padL + (di / (days.length - 1)) * plotW, y: baseY - nrm(mx) * amp, v: mx, label: `${mi + 1 < 10 ? '0' : ''}${mi + 1}.${di + 1 < 10 ? '0' : ''}${di + 1}` };
+          }
+        });
       }
 
       function draw(now: number) {
-        ctx!.clearRect(0, 0, w, h);
-        const sweep = reduce ? 2 : (now - start) / 1000 / 2.2;
         const cs = getComputedStyle(document.body);
-        const ink = section.dataset.cover === 'field' ? '#0A0B0D' : (cs.getPropertyValue('--fg').trim() || '#E8EBEF');
-        const accent = cs.getPropertyValue('--accent').trim() || '#00FFA3';
-        const markColor = section.dataset.cover === 'field' ? '#0A0B0D' : accent;
+        const ink = cs.getPropertyValue('--accent').trim() || '#00FFA3';
+        const grid = cs.getPropertyValue('--line').trim() || '#23272E';
+        const fg = cs.getPropertyValue('--fg').trim() || '#E8EBEF';
+        const muted = cs.getPropertyValue('--muted').trim() || '#79818E';
+        ctx!.clearRect(0, 0, w, h);
 
-        for (const m of marks) {
-          const appear = Math.min(1, Math.max(0, (sweep - m.t * 0.75) / 0.25));
-          if (appear <= 0) continue;
-          const dist = Math.hypot(m.x - mouse.x, m.y - mouse.y);
-          const near = dist < 120 ? 1 - dist / 120 : 0;
-          ctx!.fillStyle = near > 0.03 ? ink : markColor;
-          ctx!.globalAlpha = (0.72 + near * 0.28) * appear;
-          ctx!.fillRect(m.x - markSize / 2, m.y - markSize / 2, markSize, markSize);
+        const { narrow, padL, padR } = pad();
+        const plotW = w - padL - padR;
+        const prog = reduce ? 1 : Math.min(1, (now - start) / 1000 / 2.6);
+        const limX = padL + plotW * prog;
+        const showBase = variant !== 'line' || true;
+
+        // 세로 5일 눈금
+        const gTop = bands.length ? bands[0].baseY - (bands.length > 1 ? (bands[1].baseY - bands[0].baseY) * 0.92 : (variant === 'line' ? h * 0.3 : h * 0.075)) : h * 0.6;
+        const gBot = bands.length ? bands[bands.length - 1].baseY : h * 0.79;
+        ctx!.strokeStyle = grid;
+        ctx!.lineWidth = 1;
+        ctx!.globalAlpha = 0.3;
+        for (let d = 0; d <= 30; d += 5) {
+          const x = padL + (d / 30) * plotW;
+          ctx!.beginPath(); ctx!.moveTo(x, gTop); ctx!.lineTo(x, gBot); ctx!.stroke();
+        }
+
+        // 기준선 — 기록의 척추
+        ctx!.globalAlpha = variant === 'line' ? 0.55 : 0.8;
+        for (const b of bands) {
+          ctx!.beginPath(); ctx!.moveTo(padL, b.baseY); ctx!.lineTo(padL + plotW, b.baseY); ctx!.stroke();
         }
         ctx!.globalAlpha = 1;
+
+        // 기록 — 펜이 끊기지 않고 그은 한 줄
+        ctx!.strokeStyle = ink;
+        ctx!.lineJoin = 'round';
+        for (const b of bands) {
+          // 세로 획 (값이 있는 날)
+          for (const pt of b.pts) {
+            if (pt.x > limX) break;
+            if (b.baseY - pt.y < 1.2) continue;
+            const near = Math.hypot(pt.x - mouse.x, pt.y - mouse.y) < 120;
+            ctx!.globalAlpha = near ? 1 : 0.8;
+            ctx!.lineWidth = near ? 1.6 : 1;
+            ctx!.beginPath(); ctx!.moveTo(pt.x, b.baseY); ctx!.lineTo(pt.x, pt.y); ctx!.stroke();
+          }
+          // 이어지는 선
+          ctx!.globalAlpha = 0.95;
+          ctx!.lineWidth = 1.15;
+          ctx!.beginPath();
+          let started = false;
+          for (const pt of b.pts) {
+            if (pt.x > limX) break;
+            if (!started) { ctx!.moveTo(pt.x, pt.y); started = true; }
+            else ctx!.lineTo(pt.x, pt.y);
+          }
+          if (started) ctx!.stroke();
+          // 꼭짓점
+          ctx!.fillStyle = ink;
+          ctx!.globalAlpha = 0.9;
+          for (const pt of b.pts) {
+            if (pt.x > limX) break;
+            if (b.baseY - pt.y < 1.2) continue;
+            ctx!.fillRect(pt.x - 1.1, pt.y - 1.1, 2.2, 2.2);
+          }
+        }
+        ctx!.globalAlpha = 1;
+
+        // 가장 바쁜 날 — 계기 기록의 이벤트 표시
+        if (peakMark && peakMark.x <= limX) {
+          ctx!.strokeStyle = fg;
+          ctx!.lineWidth = 1;
+          ctx!.globalAlpha = 0.7;
+          ctx!.beginPath(); ctx!.moveTo(peakMark.x, peakMark.y + 3); ctx!.lineTo(peakMark.x, peakMark.y + 13); ctx!.stroke();
+          ctx!.globalAlpha = 1;
+          ctx!.fillStyle = fg;
+          ctx!.font = '10px "JetBrains Mono", monospace';
+          ctx!.textAlign = 'left';
+          ctx!.fillText(peakMark.label, peakMark.x + 8, peakMark.y + 22);
+        }
+
+        // 왼쪽 여백의 달 이름 (달마다 한 줄인 변형에서만)
+        if (variant !== 'record') { ctx!.textAlign = 'left'; return; }
+        ctx!.font = `${narrow ? 10 : 11}px "JetBrains Mono", monospace`;
+        ctx!.textAlign = 'right';
+        MONTHS.forEach(([m, days], mi) => {
+          if (!bands[mi]) return;
+          ctx!.fillStyle = days.some((v) => v > 0) ? fg : grid;
+          ctx!.fillText(m, padL - 14, bands[mi].baseY + 3);
+        });
+        ctx!.textAlign = 'left';
       }
 
       let raf = 0;
       function loop(now: number) {
         draw(now);
-        const done = (now - start) / 1000 > 3.2;
+        const done = (now - start) / 1000 > 3.6;
         if (!done || mouse.x > -100) raf = requestAnimationFrame(loop);
         else raf = 0;
       }
       function kick() { start = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }
-
       const boot = () => { layout(); kick(); };
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot); else boot();
 
       let rt = 0;
-      window.addEventListener('resize', () => {
-        clearTimeout(rt);
-        rt = window.setTimeout(() => { layout(); kick(); }, 150);
-      });
+      window.addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { layout(); kick(); }, 150); });
       canvas.addEventListener('pointermove', (e) => {
         const rect = canvas!.getBoundingClientRect();
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
+        mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top;
         if (!raf) raf = requestAnimationFrame(loop);
       });
       canvas.addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999; });
@@ -156,76 +250,42 @@ const COMMITS = 2150;
 </script>
 
 <style>
-  .cover {
-    position: relative;
-    min-height: 100svh;
-    overflow: hidden;
-    background: var(--bg);
-  }
+  .cover { position: relative; min-height: 100svh; overflow: hidden; background: var(--bg); }
   .cover-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .cover-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  .cover-type { position: absolute; inset: 0; z-index: 3; }
-  .cover-year {
-    font-family: var(--f-text); font-weight: 900; letter-spacing: -0.06em; line-height: 0.78;
-    color: var(--fg);
+  .cover-head { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .cover-title {
+    font-family: var(--f-text); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05;
+    color: var(--fg); margin: 0;
   }
-  .cover-name {
-    display: inline-flex; flex-direction: row;
-    font-family: var(--f-text); font-weight: 700; letter-spacing: -0.03em;
-    color: var(--fg);
-  }
-  .cover-name i { font-style: normal; }
-
-  /* ── poster ───────────────────────────────────────────────── */
-  .cover[data-cover='poster']::after {
-    content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: clamp(20px, 4.6vh, 46px);
-    height: 7px; pointer-events: none;
-    background-image: repeating-linear-gradient(90deg,
-      rgba(242,244,248,0.5) 0 1px, transparent 1px 24px);
-    border-top: 1px solid rgba(242,244,248,0.28);
-    border-bottom: 1px solid rgba(242,244,248,0.14);
-  }
-  .cover[data-cover='poster'] { background: #06070A; }
-  .cover[data-cover='poster'] .cover-plate { opacity: 0.85; }
-  .cover[data-cover='poster'] .cover-year {
-    position: absolute; left: -0.035em; bottom: -0.11em;
-    font-size: clamp(150px, 31vw, 470px);
-    color: #F2F4F8;
-    mix-blend-mode: screen;
-  }
-  .cover[data-cover='poster'] .cover-name {
-    position: absolute; right: var(--gut); top: clamp(30px, 8vh, 96px);
-    font-size: clamp(30px, 4vw, 62px);
-    flex-direction: column; align-items: center;
-    line-height: 1.16; letter-spacing: 0;
-    color: #F2F4F8;
+  .cover-note {
+    position: absolute; z-index: 3; margin: 0;
+    font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted);
   }
 
-  /* ── type ─────────────────────────────────────────────────── */
-  .cover[data-cover='type'] { background: #08090B; }
-  .cover[data-cover='type'] .cover-name {
-    position: absolute; left: var(--gut); bottom: clamp(28px, 7vh, 76px);
-    font-size: clamp(24px, 3vw, 44px);
+  .cover[data-cover='record'] .cover-head {
+    position: absolute; left: var(--gut); right: var(--gut); top: clamp(26px, 5.4vh, 56px);
+    display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
   }
+  .cover[data-cover='record'] .cover-title { font-size: clamp(30px, 4.1vw, 60px); }
+  .cover[data-cover='record'] .cover-note { position: static; }
 
-  /* ── field ────────────────────────────────────────────────── */
-  .cover[data-cover='field'] { background: #00FFA3; }
-  .cover[data-cover='field'] .cover-year {
-    position: absolute; left: 50%; top: -0.05em; transform: translateX(-50%);
-    font-size: clamp(120px, 27vw, 400px);
-    white-space: nowrap;
-    color: #0A0B0D;
+  .cover[data-cover='line'] .cover-head {
+    position: absolute; left: var(--gut); right: var(--gut); top: clamp(24px, 4.6vh, 46px);
+    display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
   }
-  .cover[data-cover='field'] .cover-name {
-    position: absolute; left: var(--gut); bottom: clamp(28px, 7vh, 76px);
-    font-size: clamp(24px, 3vw, 44px);
-    color: #0A0B0D;
-  }
+  .cover[data-cover='line'] .cover-title { font-size: clamp(24px, 2.9vw, 42px); }
+  .cover[data-cover='line'] .cover-note { position: static; }
 
-  @media (max-width: 860px) {
-    .cover[data-cover='poster'] .cover-year { font-size: clamp(110px, 30vw, 220px); bottom: -0.14em; }
-    .cover[data-cover='field'] .cover-year { font-size: clamp(120px, 32vw, 240px); }
-    .cover[data-cover='type'] { min-height: 88svh; }
+  .cover[data-cover='quiet'] { background: #0B0C0E; }
+  .cover[data-cover='quiet'] .cover-title {
+    position: absolute; left: var(--gut); top: 20vh;
+    font-size: clamp(44px, 8.6vw, 128px); font-weight: 300; line-height: 1.1;
+    letter-spacing: -0.055em;
+  }
+  .cover[data-cover='quiet'] .cover-note { position: absolute; left: var(--gut); bottom: clamp(22px, 4vh, 44px); }
+  .cover[data-cover='quiet'] .cover-note { left: var(--gut); bottom: clamp(24px, 5vh, 54px); }
+
+  @media (max-width: 900px) {
+    .cover[data-cover='quiet'] .cover-title { top: 18vh; }
   }
 </style>

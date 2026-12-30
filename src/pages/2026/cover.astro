@@ -1,11 +1,10 @@
 ---
 // 임시 비교 페이지 — /2026/cover
-// 표지 시안 세 가지. 고르고 나면 지운다.
 import Cover from '../../components/retro2026/Cover.astro';
 const variants = [
-  { v: 'poster', n: 'D', d: '포스터 — 트레이스를 깔고 활자가 화면 밖으로 잘린다' },
-  { v: 'type', n: 'E', d: '활자 — 2026이라는 글자를 2,150개의 점으로 그린다' },
-  { v: 'field', n: 'F', d: '색면 — 형광 단색 바탕, 활자는 녹아웃' },
+  { v: 'record', n: 'G', d: '기록지 — 달마다 한 줄씩 쌓은 실제 커밋 기록' },
+  { v: 'line', n: 'H', d: '한 줄 — 끊기지 않고 이어지는 한 해' },
+  { v: 'quiet', n: 'I', d: '여백 — 기록은 아래 한 줄만, 나머지는 비움' },
 ];
 ---
 
@@ -21,7 +20,7 @@ const variants = [
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Noto+Serif+KR:wght@600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Serif+KR:wght@600&display=swap" />
   </head>
   <body>
     <div class="r-body" data-ch="prologue">
@@ -41,8 +40,8 @@ const variants = [
   body { margin: 0; }
   .wrap { position: relative; }
   .tag {
-    position: absolute; z-index: 6; left: 16px; top: 12px;
+    position: absolute; z-index: 6; left: 16px; top: 10px;
     font-family: var(--f-mono); font-size: 11px; color: var(--muted);
-    margin: 0; pointer-events: none;
+    margin: 0; pointer-events: none; opacity: 0.75;
   }
 </style>

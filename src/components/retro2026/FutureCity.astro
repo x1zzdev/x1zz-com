@@ -230,11 +230,19 @@ const districts = [
       }
     }
 
+    // 모션 최소화 설정이면 애니메이션을 돌리지 않고 한 장만 그린다.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = t0 + 1200; // 별이 반짝이지 않도록 고정한 시각
+
     let raf = 0;
-    function loop(now: number) {
-      camX += (targetX - camX) * 0.08;
-      draw(now);
-      raf = requestAnimationFrame(loop);
+    function frame(now: number) {
+      camX += (targetX - camX) * (reduce ? 1 : 0.08);
+      draw(reduce ? still : now);
+      raf = reduce ? 0 : requestAnimationFrame(frame);
+    }
+    function kick() {
+      if (reduce) { frame(still); return; }
+      if (!raf) raf = requestAnimationFrame(frame);
     }
 
     function pick(clientX: number) {
@@ -270,6 +278,7 @@ const districts = [
         lastX = e.clientX;
         moved += Math.abs(dx);
         targetX = Math.min(WORLD - VIEW, Math.max(0, targetX - dx * (VIEW / (w || 1000)) * 1.15));
+        kick();
       } else {
         const d = pick(e.clientX);
         if (d && d.id !== active) setActive(d.id);
@@ -284,27 +293,30 @@ const districts = [
       }
     });
     canvas.addEventListener('pointerleave', () => { dragging = false; canvas.style.cursor = 'grab'; });
+    // 휠은 세로 스크롤을 가로채지 않는다. 가로 제스처일 때만 도시가 움직인다.
     canvas.addEventListener('wheel', (e) => {
-      targetX = Math.min(WORLD - VIEW, Math.max(0, targetX + (e.deltaY || e.deltaX) * 1.2));
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      targetX = Math.min(WORLD - VIEW, Math.max(0, targetX + e.deltaX * 1.2));
+      kick();
       e.preventDefault();
     }, { passive: false });
 
     root.querySelectorAll<HTMLButtonElement>('[data-dist]').forEach((b) =>
       b.addEventListener('click', () => {
         const d = districts.find((x: any) => x.id === b.dataset.dist);
-        if (d) { targetX = Math.min(WORLD - VIEW, Math.max(0, d.x - VIEW * 0.5)); setActive(d.id); }
+        if (d) { targetX = Math.min(WORLD - VIEW, Math.max(0, d.x - VIEW * 0.5)); setActive(d.id); kick(); }
       })
     );
 
     canvas.style.cursor = 'grab';
     resize();
-    window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(loop);
+    window.addEventListener('resize', () => { resize(); kick(); });
+    kick();
 
     // pause when offscreen
     const io = new IntersectionObserver((es) => {
       for (const e of es) {
-        if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(loop); }
+        if (e.isIntersecting) kick();
         else if (raf) { cancelAnimationFrame(raf); raf = 0; }
       }
     }, { threshold: 0.05 });

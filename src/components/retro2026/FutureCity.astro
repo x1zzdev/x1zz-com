@@ -12,14 +12,16 @@ const districts = [
 <div class="r-city-block" data-city>
   <div class="r-city">
     <canvas id="r-city-canvas" aria-label="미래도시 야경 — 드래그하여 둘러보기"></canvas>
-    <div class="r-city-legend">
-      {districts.map((d) => (
-        <button type="button" data-dist={d.id} aria-pressed="false">{d.label}</button>
-      ))}
-    </div>
-    <div class="r-city-hud">
-      <span>드래그하여 둘러보기</span>
-      <span id="r-city-read">기술적으로 발전해 있으면서도 사람들의 삶이 풍요로워지고, 그곳에 사는 것 자체가 하나의 문화적 정체성이 되는 도시</span>
+    <div class="r-city-foot">
+      <div class="r-city-legend">
+        {districts.map((d) => (
+          <button type="button" data-dist={d.id} aria-pressed="false">{d.label}</button>
+        ))}
+      </div>
+      <div class="r-city-hud">
+        <span class="r-city-hint">드래그하여 둘러보기</span>
+        <span id="r-city-read">기술적으로 발전해 있으면서도 사람들의 삶이 풍요로워지고, 그곳에 사는 것 자체가 하나의 문화적 정체성이 되는 도시</span>
+      </div>
     </div>
   </div>
   <div hidden data-districts={JSON.stringify(districts)}></div>
@@ -37,10 +39,13 @@ const districts = [
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // 그리는 판의 기준 크기. 실제로는 화면 비율에 맞춰 LW·visW 가 달라진다.
     const VW = 1000, VH = 560;
     const WORLD = 2700;
-    const VIEW = 900; // world units visible at once
-    let w = 0, h = 0, s = 1;
+    const VIEW = 900; // 기준 화면에 보이는 월드 단위
+    let LW = VW;      // 지금 그리는 논리 폭
+    let visW = VIEW;  // 지금 화면에 보이는 월드 단위
+    let w = 0, h = 0, scale = 1;
     let camX = 900; // world x at left edge of viewport
     let targetX = camX;
     let dragging = false, lastX = 0, moved = 0;
@@ -64,17 +69,21 @@ const districts = [
       w = rect.width; h = rect.height;
       canvas!.width = Math.floor(w * dpr);
       canvas!.height = Math.floor(h * dpr);
-      ctx!.setTransform(dpr * (w / VW), 0, 0, dpr * (w / VW), 0, 0);
-      s = w / VW;
+      // 세로를 기준으로 맞춰 그린다. 상자 높이가 얼마든 그림이 꽉 차고,
+      // 가로로는 비율만큼만 보인다(찌그러지지 않는다).
+      scale = h / VH;
+      ctx!.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      LW = w / scale;
+      visW = VIEW * (LW / VW);
     }
 
     function worldToScreen(wx: number) {
-      return ((wx - camX) / VIEW) * VW;
+      return ((wx - camX) / visW) * LW;
     }
 
     function draw(now: number) {
       const t = (now - t0) / 1000;
-      ctx!.clearRect(0, 0, VW, VH);
+      ctx!.clearRect(0, 0, LW, VH);
 
       // sky
       const sky = ctx!.createLinearGradient(0, 0, 0, VH * 0.78);
@@ -82,19 +91,19 @@ const districts = [
       sky.addColorStop(0.55, '#0A0C1C');
       sky.addColorStop(1, '#1B1436');
       ctx!.fillStyle = sky;
-      ctx!.fillRect(0, 0, VW, VH);
+      ctx!.fillRect(0, 0, LW, VH);
 
       // horizon glow
-      const glow = ctx!.createRadialGradient(VW * 0.55, VH * 0.74, 0, VW * 0.55, VH * 0.74, VW * 0.7);
+      const glow = ctx!.createRadialGradient(LW * 0.55, VH * 0.74, 0, LW * 0.55, VH * 0.74, LW * 0.7);
       glow.addColorStop(0, 'rgba(124,92,255,0.22)');
       glow.addColorStop(1, 'rgba(124,92,255,0)');
       ctx!.fillStyle = glow;
-      ctx!.fillRect(0, 0, VW, VH);
+      ctx!.fillRect(0, 0, LW, VH);
 
       // stars
       ctx!.fillStyle = 'rgba(233,238,248,0.7)';
       for (let i = 0; i < 120; i++) {
-        const sx = rnd(i * 3.3) * VW;
+        const sx = rnd(i * 3.3) * LW;
         const sy = rnd(i * 7.7) * VH * 0.5;
         const a = 0.2 + 0.6 * rnd(i + 2) * (0.6 + 0.4 * Math.sin(t * 0.6 + i));
         ctx!.globalAlpha = a;
@@ -107,15 +116,15 @@ const districts = [
       // far skyline (parallax 0.25)
       ctx!.fillStyle = '#0B0D1A';
       for (const [bx, bw, bh] of far) {
-        const sx = ((bx - camX * 0.25) / VIEW) * VW;
-        if (sx < -60 || sx > VW + 60) continue;
+        const sx = ((bx - camX * 0.25) / visW) * LW;
+        if (sx < -60 || sx > LW + 60) continue;
         ctx!.fillRect(sx, groundY - bh * 0.7, bw, bh * 0.7);
       }
 
       // mid skyline (parallax 0.6) with lit windows
       for (const [bx, bw, bh] of mid) {
-        const sx = ((bx - camX * 0.6) / VIEW) * VW;
-        if (sx < -60 || sx > VW + 60) continue;
+        const sx = ((bx - camX * 0.6) / visW) * LW;
+        if (sx < -60 || sx > LW + 60) continue;
         const top = groundY - bh * 0.85;
         ctx!.fillStyle = '#0E1120';
         ctx!.fillRect(sx, top, bw, bh * 0.85);
@@ -135,22 +144,22 @@ const districts = [
 
       // ground
       ctx!.fillStyle = '#07080F';
-      ctx!.fillRect(0, groundY, VW, VH - groundY);
+      ctx!.fillRect(0, groundY, LW, VH - groundY);
 
       // light trails
       for (let i = 0; i < 8; i++) {
         const y = groundY + 26 + i * 16;
-        const off = (t * (30 + i * 9)) % (VW + 200);
+        const off = (t * (30 + i * 9)) % (LW + 200);
         ctx!.globalAlpha = 0.32 - i * 0.03;
         ctx!.fillStyle = i % 3 === 0 ? '#38E8FF' : (i % 3 === 1 ? '#FFC478' : '#7C5CFF');
-        ctx!.fillRect(VW - off, y, 90 + i * 10, 2);
+        ctx!.fillRect(LW - off, y, 90 + i * 10, 2);
       }
       ctx!.globalAlpha = 1;
 
       // districts — landmark, tick, label
       for (const d of districts) {
         const sx = worldToScreen(d.x);
-        if (sx < -170 || sx > VW + 170) continue;
+        if (sx < -170 || sx > LW + 170) continue;
         const on = active === d.id;
         drawLandmark(d.id, sx, groundY, on);
 
@@ -163,7 +172,8 @@ const districts = [
         ctx!.stroke();
         ctx!.globalAlpha = 1;
         ctx!.fillStyle = on ? '#E9EEF8' : 'rgba(233,238,248,0.62)';
-        ctx!.font = `${on ? '600 ' : ''}11px "JetBrains Mono", monospace`;
+        // 화면에서 늘 같은 크기로 보이게: 논리 단위를 scale 로 나눈다.
+        ctx!.font = `${on ? '600 ' : ''}${12 / scale}px "JetBrains Mono", "Pretendard Variable", Pretendard, sans-serif`;
         ctx!.textAlign = 'center';
         ctx!.fillText(d.label, sx, 48);
       }
@@ -247,7 +257,7 @@ const districts = [
 
     function pick(clientX: number) {
       const rect = canvas!.getBoundingClientRect();
-      const sx = ((clientX - rect.left) / rect.width) * VW;
+      const sx = ((clientX - rect.left) / rect.width) * LW;
       let best: any = null, bd = 1e9;
       for (const d of districts) {
         const dx = Math.abs(worldToScreen(d.x) - sx);
@@ -277,7 +287,7 @@ const districts = [
         const dx = e.clientX - lastX;
         lastX = e.clientX;
         moved += Math.abs(dx);
-        targetX = Math.min(WORLD - VIEW, Math.max(0, targetX - dx * (VIEW / (w || 1000)) * 1.15));
+        targetX = Math.min(WORLD - visW, Math.max(0, targetX - dx * (visW / (w || 1000)) * 1.15));
         kick();
       } else {
         const d = pick(e.clientX);
@@ -296,7 +306,7 @@ const districts = [
     // 휠은 세로 스크롤을 가로채지 않는다. 가로 제스처일 때만 도시가 움직인다.
     canvas.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      targetX = Math.min(WORLD - VIEW, Math.max(0, targetX + e.deltaX * 1.2));
+      targetX = Math.min(WORLD - visW, Math.max(0, targetX + e.deltaX * 1.2));
       kick();
       e.preventDefault();
     }, { passive: false });
@@ -304,7 +314,7 @@ const districts = [
     root.querySelectorAll<HTMLButtonElement>('[data-dist]').forEach((b) =>
       b.addEventListener('click', () => {
         const d = districts.find((x: any) => x.id === b.dataset.dist);
-        if (d) { targetX = Math.min(WORLD - VIEW, Math.max(0, d.x - VIEW * 0.5)); setActive(d.id); kick(); }
+        if (d) { targetX = Math.min(WORLD - visW, Math.max(0, d.x - visW * 0.5)); setActive(d.id); kick(); }
       })
     );
 
@@ -327,9 +337,35 @@ const districts = [
 <style>
   .r-city { position: relative; border: 1px solid var(--line); overflow: hidden; background: #05070E; }
   .r-city canvas { display: block; width: 100%; height: min(72vh, 620px); touch-action: pan-y; }
-  .r-city-hud::before {
-    content: ""; position: absolute; left: -16px; right: -16px; bottom: -14px; height: 96px;
-    background: linear-gradient(transparent, rgba(5,7,14,0.92)); pointer-events: none; z-index: -1;
+
+  /* 전설과 안내는 흐름으로 쌓아 절대 겹치지 않게 한다.
+     빈 곳은 도시 드래그가 그대로 통과하도록 pointer-events 를 비운다. */
+  .r-city-foot {
+    position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2;
+    display: flex; flex-direction: column; gap: 12px;
+    pointer-events: none;
   }
-  .r-city-hud { z-index: 2; }
+  /* 그늘은 이 덩어리에 딱 맞춰 따라붙는다 — 고정된 띠를 만들지 않는다. */
+  .r-city-foot::before {
+    content: ""; position: absolute; left: -16px; right: -16px; top: -30px; bottom: -14px;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 14, 0) 0%,
+      rgba(5, 7, 14, 0.5) 34%,
+      rgba(5, 7, 14, 0.9) 100%
+    );
+    pointer-events: none; z-index: -1;
+  }
+  .r-city-legend button, .r-city-hud a { pointer-events: auto; }
+
+  @media (max-width: 760px) {
+    .r-city-foot { left: 12px; right: 12px; bottom: 12px; gap: 10px; }
+  }
+  /* 화면이 낮으면 도시가 짧아지므로 아래 덩어리도 함께 조인다. */
+  @media (max-height: 560px) {
+    .r-city-foot { gap: 7px; bottom: 9px; left: 10px; right: 10px; }
+    .r-city-legend { gap: 5px; }
+    .r-city-legend button { min-height: 32px; padding: 6px 10px; font-size: 11.5px; }
+    .r-city-hud { font-size: 11.5px; }
+  }
 </style>

@@ -423,27 +423,30 @@
 
 /* ═══ CH10 city ═══════════════════════════════════════════════════════════ */
 .r-city { position: relative; border: 1px solid var(--line); overflow: hidden; background: #05070E; }
-.r-city canvas { display: block; width: 100%; height: min(72vh, 620px); }
-.r-city-hud {
-  position: absolute; left: 16px; bottom: 14px; right: 16px;
-  display: flex; justify-content: space-between; gap: 16px; pointer-events: none;
-  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; color: color-mix(in srgb, var(--fg) 70%, transparent);
-}
+.r-city canvas { display: block; width: 100%; height: min(72vh, 620px); touch-action: pan-y; }
+/* 전설·안내는 .r-city-foot 안에서 흐름으로 쌓인다 (FutureCity.astro 참고). */
 .r-city-legend {
-  position: absolute; left: 16px; right: 16px; bottom: 46px;
   display: flex; flex-wrap: wrap; gap: 6px;
   font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em;
 }
 .r-city-legend button {
   display: inline-flex; align-items: center; gap: 8px;
-  color: color-mix(in srgb, var(--fg) 62%, transparent);
-  background: rgba(5,7,14,0.55); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  color: color-mix(in srgb, var(--fg) 68%, transparent);
+  background: rgba(5,7,14,0.55); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
   cursor: pointer; min-height: 38px; padding: 9px 12px; font: inherit; backdrop-filter: blur(3px);
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .r-city-legend button:hover, .r-city-legend button[aria-pressed='true'] {
   color: #E9EEF8; border-color: color-mix(in srgb, #7C5CFF 70%, transparent);
 }
+.r-city-hud {
+  display: flex; justify-content: space-between; gap: 16px;
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--fg) 74%, transparent);
+  text-shadow: 0 1px 10px rgba(5, 7, 14, 0.95);
+}
+.r-city-hint { color: color-mix(in srgb, var(--fg) 60%, transparent); white-space: nowrap; }
 
 /* ═══ CH11 유폐 ═══════════════════════════════════════════════════════════ */
 /* 배경·시 스타일은 CagePoem.astro 안에서만 정의한다. */
@@ -480,10 +483,8 @@
   .r-desktop-body { grid-template-columns: 1fr; }
   .r-desktop-side { border-left: 0; border-top: 1px solid var(--line); }
   .r-pr { grid-template-columns: 1fr; gap: 6px; }
-    /* the city HUD stacks so the legend and the read-out never collide */
-  .r-city-legend { bottom: 100px; }
-  .r-city-hud { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12px; }
-  .r-city-hud::before { height: 150px; }
+  /* 도시: 안내는 두 줄로 쌓고, 전설은 그 위에 자연스럽게 이어 붙인다. */
+  .r-city-hud { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12px; }
 }
 /* 아주 좁은 폰: 좌우 여백을 줄여 읽는 칸을 조금이라도 넓힌다. */
 @media (max-width: 380px) {

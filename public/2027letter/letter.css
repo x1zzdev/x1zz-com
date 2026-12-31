@@ -379,21 +379,6 @@ body[data-state='letter'] .paper::after {
   opacity: 1;
 }
 
-.env__name {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  top: 73%;
-  font-family: var(--font-letter);
-  font-size: clamp(14px, 2.8%, 17px);
-  font-weight: 400;
-  letter-spacing: 0.07em;
-  color: var(--ink-mute);
-  text-align: center;
-  text-indent: 0.07em;
-}
-
 /* ── the envelope's states ─────────────────────────────────────────────────── */
 
 .env.is-ready {

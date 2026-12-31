@@ -33,8 +33,9 @@
 
   --font-ui: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-display: 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
-  --font-letter: 'Gowun Batang', 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
+  /* one face for the whole page — headings and the letter included */
+  --font-display: var(--font-ui);
+  --font-letter: var(--font-ui);
 
   --ease-out: cubic-bezier(0.22, 0.68, 0.16, 1);
   --ease-flap: cubic-bezier(0.34, 0.72, 0.24, 1);
@@ -494,11 +495,10 @@ body[data-state='letter'] .paper::after {
 .label {
   margin: 0 0 clamp(14px, 2.4vw, 22px);
   font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.24em;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--ink-mute);
-  text-transform: none;
 }
 
 .label::after {
@@ -514,10 +514,10 @@ body[data-state='letter'] .paper::after {
 .seal-line {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(19px, 2.5vw, 25px);
-  line-height: 1.62;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: clamp(19px, 2.4vw, 24px);
+  line-height: 1.5;
+  letter-spacing: -0.022em;
   color: var(--ink);
   text-wrap: pretty;
 }
@@ -551,19 +551,19 @@ body[data-state='letter'] .paper::after {
 
 .clock__n {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 700;
+  font-size: clamp(24px, 3.3vw, 31px);
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .clock__l {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.04em;
   color: var(--ink-mute);
 }
 
@@ -605,10 +605,10 @@ body[data-state='letter'] .paper::after {
   margin: 0;
   max-width: 20ch;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(20px, 2.6vw, 27px);
-  line-height: 1.55;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  font-size: clamp(20px, 2.5vw, 26px);
+  line-height: 1.45;
+  letter-spacing: -0.025em;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -759,17 +759,18 @@ body[data-state='letter'] .paper::after {
   max-width: 33em;
   margin: 0 auto;
   font-family: var(--font-letter);
-  font-size: clamp(16.8px, 0.42vw + 15.6px, 18.5px);
+  font-size: clamp(16.4px, 0.42vw + 15.2px, 18px);
   font-weight: 400;
-  line-height: 1.94;
-  letter-spacing: -0.004em;
+  line-height: 1.8;
+  letter-spacing: -0.012em;
   color: var(--ink-soft);
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 
+/* every paragraph, the greeting and the last line alike */
 .l-block {
-  margin: 0 0 1.28em;
+  margin: 0 0 1.15em;
   text-wrap: pretty;
 }
 

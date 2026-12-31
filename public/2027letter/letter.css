@@ -340,17 +340,14 @@ body[data-state='letter'] .paper::after {
 }
 
 .env__seal-mark {
-  font-family: var(--font-display);
-  font-weight: 700;
   font-size: 22px;
   line-height: 1;
-  color: rgba(255, 232, 214, 0.86);
-  text-shadow: 0 1px 1px rgba(30, 7, 3, 0.62), 0 -1px 0 rgba(255, 244, 236, 0.24);
+  filter: drop-shadow(0 1px 1px rgba(34, 8, 4, 0.6));
 }
 
 @supports (container-type: size) {
   .env__seal-mark {
-    font-size: 31cqw;
+    font-size: 36cqw;
   }
 }
 

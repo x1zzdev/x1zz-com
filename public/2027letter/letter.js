@@ -146,7 +146,7 @@ function renderLetter(raw) {
 
   const name = document.createElement('span');
   name.className = 'l-sign__name';
-  name.textContent = '서우';
+  name.textContent = '장서우';
 
   signature.append(date, name);
   fragment.append(signature);
@@ -184,18 +184,18 @@ function setSealLine(rows) {
 }
 
 const SEAL_LINE_LOCKED = [
-  { text: '2027년 1월 1일 0시', nowrap: true },
-  { text: '이 편지의 봉인이 풀립니다.' },
+  { text: '장서우가 보낸 편지' },
+  { text: '2027년 1월 1일 0시에 열립니다.' },
 ];
 
-const SEAL_LINE_READY = [{ text: '새해가 밝았습니다.' }, { text: '봉투를 열어 보세요.' }];
+const SEAL_LINE_READY = [{ text: '새해가 밝았습니다! 🎉' }, { text: '봉투를 열어 보세요.' }];
 
 function showLocked() {
   state = 'locked';
   document.body.dataset.state = 'locked';
   els.envelope.classList.remove('is-ready');
   els.envelope.setAttribute('aria-label', '봉인된 편지. 2027년 1월 1일 0시에 열립니다.');
-  els.sealLabel.textContent = '봉인';
+  els.sealLabel.textContent = '봉인 상태ㅋㅋ';
   setSealLine(SEAL_LINE_LOCKED);
   els.sealHint.textContent = '봉투는 그때까지 열리지 않습니다.';
   els.clock.hidden = false;
@@ -208,7 +208,7 @@ function showReady() {
   document.body.dataset.state = 'ready';
   els.envelope.classList.add('is-ready');
   els.envelope.setAttribute('aria-label', '봉투 열기');
-  els.sealLabel.textContent = '개봉';
+  els.sealLabel.textContent = '이제 개봉할 수 있어!!';
   setSealLine(SEAL_LINE_READY);
   els.sealHint.textContent = '봉투를 누르면 열립니다.';
   els.clock.classList.add('is-out');

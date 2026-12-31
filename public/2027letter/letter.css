@@ -339,15 +339,19 @@ body[data-state='letter'] .paper::after {
   transform: rotate(26deg);
 }
 
+/* a drawn heart, so it looks the same on every device instead of
+   depending on whether the platform ships a colour emoji for it */
 .env__seal-mark {
-  font-size: 22px;
-  line-height: 1;
-  filter: drop-shadow(0 1px 1px rgba(34, 8, 4, 0.6));
+  display: block;
+  width: 22px;
+  aspect-ratio: 1;
+  fill: rgba(255, 234, 218, 0.84);
+  filter: drop-shadow(0 1px 1px rgba(34, 8, 4, 0.55));
 }
 
 @supports (container-type: size) {
   .env__seal-mark {
-    font-size: 36cqw;
+    width: 40cqw;
   }
 }
 

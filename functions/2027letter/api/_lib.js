@@ -181,8 +181,3 @@ export function rateLimit(ip) {
 export function clientIp(request) {
   return request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
 }
-
-/** A small, deliberate pause on a wrong answer. It raises the cost of guessing without punishing a typo. */
-export function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}

@@ -10,7 +10,6 @@ import {
   MAX_ANSWER_LENGTH,
   clientIp,
   constantTimeEqual,
-  delay,
   hmacHex,
   isOpen,
   issueSession,
@@ -22,8 +21,6 @@ import {
   readJsonBody,
   verifySession,
 } from './_lib.js';
-
-const WRONG_ANSWER_PAUSE_MS = 500;
 
 function locked(now) {
   return json({ ok: false, error: 'locked' }, 403);
@@ -77,7 +74,6 @@ export async function onRequestPost({ request, env }) {
   const candidate = await hmacHex(hmacKey, normalizeAnswer(answer));
 
   if (!constantTimeEqual(candidate, digest)) {
-    await delay(WRONG_ANSWER_PAUSE_MS);
     return json({ ok: false, error: 'incorrect' }, 401);
   }
 

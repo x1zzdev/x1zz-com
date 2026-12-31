@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <meta name="google" content="notranslate" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f1eadb" />
+    <meta name="referrer" content="no-referrer" />
+
+    <title>수빈에게 · 2027</title>
+    <meta name="description" content="2027년 1월 1일 0시, 봉인이 풀립니다." />
+
+    <link rel="icon" type="image/png" href="/favicon-2026.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./letter.css" />
+  </head>
+
+  <body data-state="loading">
+    <div class="paper" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"><i class="progress__bar" id="progress-bar"></i></div>
+
+    <main class="stage" id="stage">
+      <!-- ── the envelope: sealed, then open ───────────────────────────── -->
+      <div class="stage__object">
+        <button class="env" id="envelope" type="button" aria-describedby="seal-line">
+          <span class="env__pocket" aria-hidden="true"></span>
+          <span class="env__slip" aria-hidden="true"></span>
+          <span class="env__flap" aria-hidden="true"></span>
+          <span class="env__seal" aria-hidden="true"><span class="env__seal-mark">ㅅ</span></span>
+          <span class="env__name" aria-hidden="true">수빈에게</span>
+        </button>
+      </div>
+
+      <!-- ── what sits beside the envelope ─────────────────────────────── -->
+      <div class="stage__panel">
+        <section class="panel" id="panel-seal" aria-labelledby="seal-line">
+          <p class="label" id="seal-label">봉인</p>
+          <h1 class="seal-line" id="seal-line">
+            <span class="seal-line__row nowrap">2027년 1월 1일 0시</span>
+            <span class="seal-line__row">이 편지의 봉인이 풀립니다.</span>
+          </h1>
+
+          <div class="clock" id="clock" aria-hidden="true">
+            <span class="clock__unit clock__unit--day"><b class="clock__n" id="cd-d">--</b><i class="clock__l">일</i></span>
+            <span class="clock__unit"><b class="clock__n" id="cd-h">--</b><i class="clock__l">시간</i></span>
+            <span class="clock__unit"><b class="clock__n" id="cd-m">--</b><i class="clock__l">분</i></span>
+            <span class="clock__unit"><b class="clock__n" id="cd-s">--</b><i class="clock__l">초</i></span>
+          </div>
+
+          <p class="hint" id="seal-hint">봉투는 그때까지 열리지 않습니다.</p>
+          <p class="msg" id="seal-msg" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" id="panel-ask" hidden aria-labelledby="ask-question">
+          <p class="label">둘만 아는 질문</p>
+          <h2 class="ask-q" id="ask-question">우리가 만들어낸 과목의 이름은?</h2>
+
+          <form class="ask-form" id="ask-form" novalidate>
+            <label class="sr-only" for="answer">정답</label>
+            <input
+              class="ask-input"
+              id="answer"
+              name="answer"
+              type="text"
+              inputmode="text"
+              lang="ko"
+              enterkeyhint="done"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="80"
+              placeholder="정답을 적어 주세요"
+            />
+            <button class="ask-btn" id="ask-btn" type="submit">봉인 풀기</button>
+          </form>
+
+          <p class="msg" id="ask-msg" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </main>
+
+    <!-- ── the letter itself ──────────────────────────────────────────── -->
+    <article class="reader" id="reader" hidden>
+      <div class="sheet">
+        <div class="sheet__inner" id="sheet-inner"></div>
+      </div>
+      <div class="reader__end" aria-hidden="true"><span class="reader__dot"></span></div>
+    </article>
+
+    <noscript>
+      <p class="fallback">
+        이 편지를 열려면 브라우저의 JavaScript가 필요합니다. 자바스크립트를 켜고 다시 열어 주세요.
+      </p>
+    </noscript>
+
+    <script type="module" src="./letter.js"></script>
+  </body>
+</html>

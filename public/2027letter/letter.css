@@ -1,0 +1,919 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   2027 letter — "Sealed Paper"
+   Warm paper, one ink, one accent, and only motion that means something.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* paper — the desk, the envelope, the letter: three tones, lightest last */
+  --paper: #eae0c9;
+  --paper-deep: #e4dac2;
+  --sheet: #fffdf9;
+  --env-top: #fdfaf2;
+  --env-bottom: #f6f0e0;
+  --env-pocket-top: #fffdf8;
+  --env-pocket-bottom: #f8f2e4;
+  --env-flap-top: #f7f1e4;
+  --env-flap-bottom: #e7ddc4;
+  --env-flap-in-top: #fcf9f1;
+  --env-flap-in-bottom: #f4eee0;
+
+  /* ink */
+  --ink: #221d16;
+  --ink-soft: #3d372c;
+  --ink-mute: #635c4d;
+
+  /* hairlines */
+  --line: #dbd0b8;
+  --line-soft: #e8e0cd;
+
+  /* the single accent: sealing wax */
+  --seal: #8e3a2c;
+  --seal-deep: #6b271c;
+  --seal-lit: #ad4f3b;
+
+  --font-ui: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
+  --font-letter: 'Gowun Batang', 'Noto Serif KR', 'Apple SD Gothic Neo', serif;
+
+  --ease-out: cubic-bezier(0.22, 0.68, 0.16, 1);
+  --ease-flap: cubic-bezier(0.34, 0.72, 0.24, 1);
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.6;
+  /* Korean breaks between words, not between syllables */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body[data-state='letter'] {
+  background: var(--paper);
+}
+
+::selection {
+  background: rgba(142, 58, 44, 0.16);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* a date should not be split across two lines */
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ── the desk: one sheet of warm paper under one soft light ────────────────── */
+
+.paper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 82% at 15% 2%, rgba(255, 254, 248, 0.9) 0%, rgba(255, 254, 248, 0) 58%),
+    radial-gradient(95% 72% at 92% 98%, rgba(150, 124, 78, 0.12) 0%, rgba(150, 124, 78, 0) 62%),
+    linear-gradient(170deg, var(--paper) 0%, var(--paper-deep) 100%);
+}
+
+/* when the new year arrives the room gets a little brighter */
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(118% 84% at 15% 2%, rgba(255, 255, 251, 0.72) 0%, rgba(255, 255, 251, 0) 64%);
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+body[data-state='ready'] .paper::after,
+body[data-state='asking'] .paper::after,
+body[data-state='unlocking'] .paper::after,
+body[data-state='letter'] .paper::after {
+  opacity: 1;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+  opacity: 0.055;
+}
+
+/* ── reading progress: a single hairline, only while there is a letter ─────── */
+
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.progress.is-on {
+  opacity: 1;
+}
+
+.progress__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--seal);
+  opacity: 0.5;
+}
+
+/* ── stage ─────────────────────────────────────────────────────────────────── */
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  align-content: center;
+  gap: clamp(34px, 7vw, 76px);
+  padding: clamp(40px, 9vh, 92px) clamp(22px, 5vw, 60px) clamp(52px, 11vh, 104px);
+}
+
+/* `display: grid` would otherwise win over the hidden attribute */
+.stage[hidden] {
+  display: none;
+}
+
+.stage.is-leaving {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.994);
+  transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .stage {
+    grid-template-columns: minmax(0, 1.22fr) minmax(320px, 0.78fr);
+    align-items: center;
+    column-gap: clamp(40px, 5vw, 84px);
+  }
+}
+
+.stage__object {
+  display: flex;
+  justify-content: center;
+  animation: settle 1s var(--ease-out) 0.1s both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── the envelope ──────────────────────────────────────────────────────────── */
+
+.env {
+  position: relative;
+  display: block;
+  width: min(100%, 620px);
+  aspect-ratio: 1.44 / 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  perspective: 1100px;
+  transform: rotate(-0.7deg);
+  transition: transform 0.85s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the paper itself */
+.env::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 2px;
+  background: linear-gradient(177deg, var(--env-top) 0%, var(--env-bottom) 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 252, 0.95) inset,
+    0 -1px 0 rgba(138, 110, 64, 0.16) inset,
+    0 1px 1px rgba(88, 66, 36, 0.08),
+    0 16px 30px -18px rgba(88, 66, 36, 0.4),
+    0 42px 66px -42px rgba(88, 66, 36, 0.36);
+  transition: box-shadow 0.4s var(--ease-out);
+}
+
+/* one grain over the whole envelope, so it stops looking like vector art */
+.env::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 2px;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 150px 150px;
+  mix-blend-mode: multiply;
+  opacity: 0.075;
+}
+
+/* the lower pocket: the fold crease sits on its upper edges */
+.env__pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 2px;
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  background: linear-gradient(180deg, var(--env-pocket-top) 0%, var(--env-pocket-bottom) 100%);
+  filter: drop-shadow(0 -2px 1.5px rgba(88, 66, 36, 0.3)) drop-shadow(0 1px 0 rgba(255, 255, 252, 0.5))
+    drop-shadow(0 0 1px rgba(120, 94, 54, 0.32));
+}
+
+.env__flap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 2px 2px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 53%);
+  background: linear-gradient(180deg, var(--env-flap-top) 0%, var(--env-flap-bottom) 100%);
+  filter: drop-shadow(0 2px 1.5px rgba(88, 66, 36, 0.32)) drop-shadow(0 -1px 0 rgba(255, 255, 252, 0.45))
+    drop-shadow(0 0 1px rgba(120, 94, 54, 0.36));
+  transform-origin: 50% 0;
+  transform: rotateX(0deg);
+  transition: transform 0.72s var(--ease-flap), background 0.5s linear;
+}
+
+/* the paper sliding out of the pocket, in front of the opened flap */
+.env__slip {
+  position: absolute;
+  z-index: 4;
+  left: 8%;
+  right: 8%;
+  top: 8%;
+  height: 62%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffefb 0%, #faf6ec 100%);
+  box-shadow: 0 0 0 1px rgba(146, 120, 78, 0.18), 0 -4px 14px -7px rgba(88, 66, 36, 0.34);
+  opacity: 0;
+  transform: translateY(16%) scale(0.98);
+  transition: transform 0.7s var(--ease-flap), opacity 0.45s linear;
+}
+
+.env__seal {
+  container-type: size;
+  position: absolute;
+  z-index: 5;
+  top: 53%;
+  left: 50%;
+  width: clamp(54px, 15%, 92px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(-2.5deg);
+  border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
+  background:
+    radial-gradient(44% 44% at 50% 56%, rgba(52, 15, 7, 0.36) 0%, rgba(52, 15, 7, 0) 74%),
+    linear-gradient(157deg, #ab4a32 0%, #96392a 44%, #782719 100%);
+  box-shadow:
+    0 0 0 2.5px rgba(124, 62, 44, 0.05),
+    0 0 0 1px rgba(60, 18, 9, 0.44),
+    inset 0 0 0 1.5px rgba(255, 220, 198, 0.13),
+    inset 0 0 0 3px rgba(68, 20, 10, 0.5),
+    inset 0 0 0 4.5px rgba(255, 214, 190, 0.075),
+    inset 0 -5px 12px rgba(36, 8, 4, 0.44),
+    0 2px 4px -2px rgba(62, 24, 14, 0.42),
+    0 8px 16px -9px rgba(62, 24, 14, 0.36);
+  transition: transform 0.5s var(--ease-out), opacity 0.34s linear;
+}
+
+/* the wax that squeezed out past the stamp */
+.env__seal::before {
+  content: '';
+  position: absolute;
+  inset: -5%;
+  z-index: -1;
+  border-radius: 52% 48% 46% 54% / 48% 57% 43% 52%;
+  background: rgba(124, 46, 32, 0.16);
+  transform: rotate(26deg);
+}
+
+.env__seal-mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  color: rgba(255, 232, 214, 0.86);
+  text-shadow: 0 1px 1px rgba(30, 7, 3, 0.62), 0 -1px 0 rgba(255, 244, 236, 0.24);
+}
+
+@supports (container-type: size) {
+  .env__seal-mark {
+    font-size: 31cqw;
+  }
+}
+
+/* the wax gives way: a hairline crack, then it lets go */
+.env__seal::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 1.5px;
+  height: 88%;
+  background: linear-gradient(
+    180deg,
+    rgba(38, 10, 5, 0) 0%,
+    rgba(38, 10, 5, 0.66) 22%,
+    rgba(38, 10, 5, 0.66) 74%,
+    rgba(38, 10, 5, 0) 100%
+  );
+  transform: translateX(-50%) scaleY(0) rotate(9deg);
+  transform-origin: 50% 0;
+  opacity: 0;
+  transition: transform 0.28s linear, opacity 0.2s linear;
+}
+
+.env.is-broken .env__seal::after {
+  transform: translateX(-50%) scaleY(1) rotate(9deg);
+  opacity: 1;
+}
+
+.env__name {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 73%;
+  font-family: var(--font-letter);
+  font-size: clamp(14px, 2.8%, 17px);
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  color: var(--ink-mute);
+  text-align: center;
+  text-indent: 0.07em;
+}
+
+/* ── the envelope's states ─────────────────────────────────────────────────── */
+
+.env.is-ready {
+  cursor: pointer;
+}
+
+.env.is-ready::before {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 252, 0.98) inset,
+    0 -1px 0 rgba(138, 110, 64, 0.16) inset,
+    0 2px 3px rgba(88, 66, 36, 0.08),
+    0 22px 36px -18px rgba(88, 66, 36, 0.4),
+    0 54px 78px -46px rgba(88, 66, 36, 0.36);
+}
+
+.env.is-ready:hover {
+  transform: rotate(-0.7deg) translateY(-4px);
+}
+
+/* the wax catches a little more light once it may be broken */
+.env.is-ready .env__seal {
+  box-shadow:
+    0 0 0 2.5px rgba(124, 62, 44, 0.06),
+    0 0 0 1px rgba(60, 18, 9, 0.46),
+    inset 0 0 0 1.5px rgba(255, 224, 204, 0.18),
+    inset 0 0 0 3px rgba(68, 20, 10, 0.5),
+    inset 0 0 0 4.5px rgba(255, 218, 194, 0.1),
+    inset 0 -5px 12px rgba(36, 8, 4, 0.42),
+    0 2px 4px -2px rgba(62, 24, 14, 0.44),
+    0 9px 18px -9px rgba(62, 24, 14, 0.4);
+}
+
+.env.is-ready:hover .env__seal {
+  transform: translate(-50%, -50%) rotate(-2.5deg) scale(1.03);
+}
+
+.env:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 10px;
+  border-radius: 6px;
+}
+
+.env.is-hushed {
+  animation: hush 0.46s ease-in-out;
+}
+
+@keyframes hush {
+  0%,
+  100% {
+    transform: rotate(-0.7deg) translateX(0);
+  }
+  22% {
+    transform: rotate(-1.5deg) translateX(-4px);
+  }
+  58% {
+    transform: rotate(0deg) translateX(4px);
+  }
+  80% {
+    transform: rotate(-0.9deg) translateX(-1.5px);
+  }
+}
+
+/* the envelope is picked up when the question arrives */
+.stage.is-asking .env {
+  transform: rotate(-2.3deg) translateY(-7px) scale(1.015);
+}
+
+/* the wax lets go, the flap opens, the paper comes out */
+.stage.is-opening .env__seal {
+  transform: translate(-50%, -50%) rotate(-2.5deg) scale(1.16);
+  opacity: 0;
+  transition-delay: 0.1s;
+}
+
+.stage.is-opening .env__flap {
+  transform: rotateX(118deg);
+  background: linear-gradient(180deg, var(--env-flap-in-top) 0%, var(--env-flap-in-bottom) 100%);
+  transition-delay: 0.26s;
+}
+
+.stage.is-opening .env__slip {
+  opacity: 1;
+  transform: translateY(-40%) scale(1);
+  transition-delay: 0.5s;
+}
+
+/* ── the panel beside the envelope ─────────────────────────────────────────── */
+
+.stage__panel {
+  position: relative;
+  min-width: 0;
+}
+
+.panel {
+  animation: rise 0.8s var(--ease-out) both;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.label {
+  margin: 0 0 clamp(14px, 2.4vw, 22px);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--ink-mute);
+  text-transform: none;
+}
+
+.label::after {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 1px;
+  margin-top: 12px;
+  background: var(--seal);
+  opacity: 0.5;
+}
+
+.seal-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(19px, 2.5vw, 25px);
+  line-height: 1.62;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.seal-line__row {
+  display: block;
+}
+
+/* ── countdown ─────────────────────────────────────────────────────────────── */
+
+.clock {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 2.6vw, 26px);
+  margin-top: clamp(28px, 5vw, 44px);
+  padding-top: clamp(20px, 3.4vw, 28px);
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock[hidden] {
+  display: none;
+}
+
+.clock__unit {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.clock__n {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(24px, 3.4vw, 32px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.clock__l {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--ink-mute);
+}
+
+.clock.is-out {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.5s linear, transform 0.5s var(--ease-out);
+}
+
+/* with less than a day to go the day column has nothing to say */
+.clock.is-short .clock__unit--day {
+  display: none;
+}
+
+.hint {
+  margin: clamp(22px, 3.6vw, 30px) 0 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-mute);
+}
+
+.msg {
+  margin: 14px 0 0;
+  min-height: 1.6em;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--seal);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.msg.is-shown {
+  opacity: 1;
+}
+
+/* ── the question ──────────────────────────────────────────────────────────── */
+
+.ask-q {
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(20px, 2.6vw, 27px);
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.ask-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(26px, 4.6vw, 40px);
+  padding-top: clamp(20px, 3.4vw, 28px);
+  border-top: 1px solid var(--line);
+}
+
+.ask-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 2px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-letter);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  transition: border-color 0.3s ease;
+}
+
+.ask-input::placeholder {
+  color: #a29885;
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+}
+
+.ask-input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.ask-form.is-wrong .ask-input {
+  border-bottom-color: var(--seal);
+}
+
+.ask-btn {
+  flex: 0 0 auto;
+  padding: 11px 20px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease, opacity 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ask-btn:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ask-btn:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+
+.ask-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.panel.is-shaken {
+  animation: shake 0.42s ease-in-out;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  52% {
+    transform: translateX(5px);
+  }
+  78% {
+    transform: translateX(-2px);
+  }
+}
+
+/* ── the letter ────────────────────────────────────────────────────────────── */
+
+.reader {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(30px, 8vh, 84px) clamp(14px, 4vw, 30px) clamp(72px, 16vh, 150px);
+  animation: unveil 0.85s var(--ease-out) both;
+}
+
+.reader[hidden] {
+  display: none;
+}
+
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet {
+  position: relative;
+  padding: clamp(38px, 7vw, 88px) clamp(24px, 6vw, 76px) clamp(44px, 8vw, 96px);
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--sheet);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 10px 26px -20px rgba(94, 72, 42, 0.3),
+    0 40px 76px -54px rgba(94, 72, 42, 0.34);
+}
+
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+  opacity: 0.045;
+}
+
+.sheet__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 33em;
+  margin: 0 auto;
+  font-family: var(--font-letter);
+  font-size: clamp(16.8px, 0.42vw + 15.6px, 18.5px);
+  font-weight: 400;
+  line-height: 1.94;
+  letter-spacing: -0.004em;
+  color: var(--ink-soft);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.l-block {
+  margin: 0 0 1.28em;
+  text-wrap: pretty;
+}
+
+.l-block:last-child {
+  margin-bottom: 0;
+}
+
+.l-greeting {
+  margin-bottom: 1.6em;
+  font-size: 1.13em;
+  font-weight: 700;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.l-ps {
+  margin-top: 2.5em;
+  padding-top: 1.7em;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.97em;
+  color: var(--ink-mute);
+}
+
+.l-closing {
+  margin-top: 1.5em;
+  margin-bottom: 0;
+  font-size: 1.32em;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--seal);
+}
+
+.l-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  margin-top: clamp(44px, 8vw, 76px);
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.7;
+  letter-spacing: 0.05em;
+  color: var(--ink-mute);
+}
+
+.l-sign__name {
+  font-family: var(--font-letter);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+/* the end: one quiet period, the colour of the wax */
+.reader__end {
+  display: flex;
+  justify-content: center;
+  padding-top: clamp(56px, 11vh, 108px);
+}
+
+.reader__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--seal);
+  opacity: 0.4;
+}
+
+/* ── narrow screens: the sheet runs edge to edge ───────────────────────────── */
+
+@media (max-width: 559px) {
+  .reader {
+    padding-inline: 0;
+    padding-top: clamp(20px, 5vh, 40px);
+  }
+
+  .sheet {
+    padding: 36px 21px 46px;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+
+  .clock {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .ask-form {
+    gap: 10px;
+  }
+
+  .ask-btn {
+    padding-inline: 16px;
+  }
+}
+
+/* ── motion is optional ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .env {
+    transform: none;
+  }
+
+  .stage.is-asking .env {
+    transform: none;
+  }
+}
+
+.fallback {
+  max-width: 34em;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink-mute);
+  text-align: center;
+}

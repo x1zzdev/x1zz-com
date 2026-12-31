@@ -17,6 +17,13 @@ pnpm-debug.log*
 .env
 .env.production
 
+# 2027 letter — secrets and the letter itself never belong in the repository
+.dev.vars
+.2027letter/
+
+# wrangler local state
+.wrangler/
+
 # macOS-specific files
 .DS_Store
 

@@ -502,3 +502,8 @@
 @media (prefers-reduced-motion: reduce) {
   .r-body, .r-bg, .r-rail { transition: none; }
 }
+
+/* 읽던 자리로 돌아온 첫 순간 — 장 색이 1.4초에 걸쳐 번지면 돌아온 티가 난다.
+   자리를 옮기는 동안만 모든 전이를 끈다 (Retro2026.astro). */
+.r-body.r-jump,
+.r-body.r-jump * { transition: none !important; }

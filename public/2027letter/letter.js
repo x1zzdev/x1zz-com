@@ -314,7 +314,7 @@ function setVerifying(on) {
 
 async function submitAnswer(event) {
   event.preventDefault();
-  if (state !== 'asking') return;
+  if (state !== 'asking' && state !== 'incorrect') return;
 
   const answer = els.answer.value;
   if (!answer.trim()) {
@@ -457,18 +457,23 @@ async function boot() {
 }
 
 async function resync() {
+  window.clearTimeout(resyncTimer);
+
   let data;
   try {
     data = await sync();
   } catch {
     if (state === 'loading') showError('편지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
-    window.setTimeout(() => void resync(), 15000);
+    resyncTimer = window.setTimeout(() => void resync(), 15000);
     return;
   }
 
-  setMessage(els.sealMsg, '');
-  window.clearTimeout(resyncTimer);
   resyncTimer = window.setTimeout(() => void resync(), RESYNC_MS);
+
+  // A background sync must never pull the reader out of a scene they are in.
+  if (state !== 'loading' && state !== 'locked' && state !== 'ready' && state !== 'error') return;
+
+  setMessage(els.sealMsg, '');
 
   if (!data.open) {
     showLocked();

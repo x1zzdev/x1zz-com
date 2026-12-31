@@ -104,8 +104,9 @@ async function requestOpen(payload) {
 
 /**
  * The letter arrives as plain text, paragraphs separated by a blank line.
- * Three leading markers carry the layout: "# " greeting, "> " postscript,
- * "~ " closing line. Everything else is body copy.
+ * Two markers still carry meaning: "> " starts the postscript, which gets a
+ * hairline above it. Everything else — greeting, last line, body — is set the
+ * same way on purpose.
  */
 function renderLetter(raw) {
   const blocks = String(raw ?? '')
@@ -122,13 +123,11 @@ function renderLetter(raw) {
     let text = block;
 
     if (block.startsWith('# ')) {
-      kind += ' l-greeting';
       text = block.slice(2).trim();
     } else if (block.startsWith('> ')) {
       kind += ' l-ps';
       text = block.slice(2).trim();
     } else if (block.startsWith('~ ')) {
-      kind += ' l-closing';
       text = block.slice(2).trim();
     }
 

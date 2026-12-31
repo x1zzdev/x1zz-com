@@ -775,52 +775,31 @@ body[data-state='letter'] .paper::after {
   margin-bottom: 0;
 }
 
-.l-greeting {
-  margin-bottom: 1.6em;
-  font-size: 1.13em;
-  font-weight: 700;
-  line-height: 1.72;
-  color: var(--ink);
-}
-
 .l-ps {
-  margin-top: 2.5em;
-  padding-top: 1.7em;
+  margin-top: 2.3em;
+  padding-top: 1.6em;
   border-top: 1px solid var(--line-soft);
-  font-size: 0.97em;
-  color: var(--ink-mute);
-}
-
-.l-closing {
-  margin-top: 1.5em;
-  margin-bottom: 0;
-  font-size: 1.32em;
-  font-weight: 700;
-  line-height: 1.6;
-  letter-spacing: 0.01em;
-  color: var(--seal);
 }
 
 .l-sign {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
-  margin-top: clamp(44px, 8vw, 76px);
+  gap: 4px;
+  margin-top: clamp(40px, 7vw, 68px);
   padding-top: 20px;
   border-top: 1px solid var(--line-soft);
   font-family: var(--font-ui);
   font-size: 12.5px;
   line-height: 1.7;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   color: var(--ink-mute);
 }
 
 .l-sign__name {
-  font-family: var(--font-letter);
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 

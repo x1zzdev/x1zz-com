@@ -194,7 +194,7 @@ function showLocked() {
   document.body.dataset.state = 'locked';
   els.envelope.classList.remove('is-ready');
   els.envelope.setAttribute('aria-label', '봉인된 편지. 2027년 1월 1일 0시에 열립니다.');
-  els.sealLabel.textContent = '봉인 상태ㅋㅋ';
+  els.sealLabel.textContent = '봉인 상태ㅋ';
   setSealLine(SEAL_LINE_LOCKED);
   els.sealHint.textContent = '봉투는 그때까지 열리지 않습니다.';
   els.clock.hidden = false;
